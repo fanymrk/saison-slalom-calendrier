@@ -214,7 +214,7 @@ main h2 span{font:500 14px "DM Sans",sans-serif;color:var(--mute);margin:0}
 <h3>Niveau</h3><div class="row" id="chips" role="group" aria-label="Niveau de compétition"></div>
 <div id="m-w"><h3>Mois</h3><select id="m" aria-label="Mois"></select></div>
 <h3>Affichage</h3>
-<label class="swr"><span>Masquer les compétitions passées</span><input type="checkbox" id="fut" class="tgl"></label>
+<label class="swr"><span>Afficher les compétitions passées</span><input type="checkbox" id="fut" class="tgl"></label>
 <label class="swr" id="mine-w" style="display:none"><span>Mes réponses seulement</span><input type="checkbox" id="mine" class="tgl"></label>
 <button class="x" type="button" data-close id="fl-ok">Voir les compétitions</button>
 </div></dialog>
@@ -230,7 +230,7 @@ main h2 span{font:500 14px "DM Sans",sans-serif;color:var(--mute);margin:0}
 </ul>
 <h3>Filtrer</h3>
 <ul>
-<li>Le bouton <b>Filtres</b> ouvre un panneau : niveaux (plusieurs possibles), mois, masquer les passées, ou tes réponses seulement. Les filtres actifs restent affichés en pastilles que tu retires d'une croix.</li>
+<li>Le bouton <b>Filtres</b> ouvre un panneau : niveaux (plusieurs possibles), mois, afficher les compétitions passées (historique, masquées par défaut), ou tes réponses seulement. Les filtres actifs restent affichés en pastilles que tu retires d'une croix.</li>
 <li>La loupe, en haut, ouvre la recherche : tape un lieu ou un club (par exemple « Metz »).</li>
 <li><b>Réinitialiser</b>, dans le panneau Filtres, remet tout à zéro.</li>
 </ul>
@@ -381,10 +381,11 @@ E.forEach(x=>x.h=norm(x.n+" "+x.l+" "+x.o));
 const mois=d=>new Date(d+"T12:00").toLocaleDateString("fr-FR",{month:"long",year:"numeric"});
 const fm=(d,o)=>new Date(d+"T12:00").toLocaleDateString("fr-FR",o);
 const today=new Date().toISOString().slice(0,10);
-const st={k:new Set(),q:"",m:"",fut:false,v:"l",cm:"",sel:"",mine:false,sec:"cal",who:""};
+const st={k:new Set(),q:"",m:"",past:false,v:"l",cm:"",sel:"",mine:false,sec:"cal",who:""};
 const pad=n=>String(n).padStart(2,"0");
 let minM=E[0].s.slice(0,7),maxM=E[E.length-1].e.slice(0,7);
-const clampM=m=>m<minM?minM:m>maxM?maxM:m;
+const lo=()=>st.past||minM>today.slice(0,7)?minM:today.slice(0,7);
+const clampM=m=>{const a=lo();return m<a?a:m>maxM?maxM:m};
 const shift=(m,k)=>{const[y,o]=m.split("-").map(Number),d=new Date(y,o-1+k,1);return d.getFullYear()+"-"+pad(d.getMonth()+1)};
 const add=d=>{const t=new Date(d+"T12:00");t.setDate(t.getDate()+1);return t.getFullYear()+"-"+pad(t.getMonth()+1)+"-"+pad(t.getDate())};
 const byDay=r=>{const M={};r.forEach(x=>{let d=x.s;while(d<=x.e){(M[d]=M[d]||[]).push(x);d=add(d)}});return M};
@@ -392,8 +393,8 @@ const cells=m=>{const[y,o]=m.split("-").map(Number),n=new Date(y,o,0).getDate(),
 st.cm=clampM(today.slice(0,7));
 
 function buildFilters(){
-$("chips").innerHTML=Object.entries(L).map(([k,[t,c]])=>`<button class="chip" data-l="${k}" style="--col:${c}" aria-pressed="false">${t}<small>${E.filter(x=>x.k==k).length}</small></button>`).join("");
-const ms=[...new Set(E.map(x=>x.s.slice(0,7)))];
+$("chips").innerHTML=Object.entries(L).map(([k,[t,c]])=>`<button class="chip" data-l="${k}" style="--col:${c}" aria-pressed="false">${t}<small>${E.filter(x=>x.k==k&&(st.past||x.e>=today)).length}</small></button>`).join("");
+const vis=E.filter(x=>st.past||x.e>=today),ms=[...new Set(vis.map(x=>x.s.slice(0,7)))];if(!ms.includes(st.m))st.m="";
 $("m").innerHTML='<option value="">Tous les mois</option>'+ms.map(m=>`<option value="${m}">${mois(m+"-01")}</option>`).join("");
   $("m").value=st.m;
 }
@@ -402,17 +403,17 @@ buildFilters();
 function hashSave(){
   const p=new URLSearchParams();
   if(st.k.size)p.set("n",[...st.k].join(","));
-  if(st.q)p.set("q",st.q);if(st.m)p.set("m",st.m);if(st.fut)p.set("f","1");
+  if(st.q)p.set("q",st.q);if(st.m)p.set("m",st.m);if(st.past)p.set("p","1");
   if(st.v!="l"){p.set("v",st.v);p.set("d",st.cm)}
   history.replaceState(null,"",p.toString()?"#"+p:location.pathname);
 }
 function hashLoad(){
   const p=new URLSearchParams(location.hash.slice(1));
   st.k=new Set((p.get("n")||"").split(",").filter(k=>L[k]));
-  st.q=p.get("q")||"";st.m=p.get("m")||"";st.fut=p.get("f")=="1";
+  st.q=p.get("q")||"";st.m=p.get("m")||"";st.past=p.get("p")=="1";
   st.v=["l","m","y"].includes(p.get("v"))?p.get("v"):"l";
   if(/^\d{4}-\d{2}$/.test(p.get("d")||""))st.cm=clampM(p.get("d"));
-  $("q").value=st.q;$("m").value=st.m;$("fut").checked=st.fut;
+  $("q").value=st.q;$("m").value=st.m;$("fut").checked=st.past;
 }
 const dl=x=>{const a=new Date(x.s+"T12:00"),b=new Date(x.e+"T12:00"),mo=d=>d.toLocaleDateString("fr-FR",{month:"short"});
   if(x.s==x.e)return`${a.getDate()} ${mo(a)}`;
@@ -477,11 +478,12 @@ const yearView=(y,r,M)=>{
 };
 function render(){
   if(!me)st.mine=false;
+  if(st.cm<lo())st.cm=lo();
   $("mine-w").style.display=me?"flex":"none";$("mine").checked=st.mine;
   const sec=st.sec=="cal";
   document.querySelectorAll("[data-sec]").forEach(b=>b.setAttribute("aria-current",b.dataset.sec==st.sec?"page":"false"));
   const q=norm(st.q.trim()),cal=st.v!="l";
-  const res=E.filter(x=>(!st.k.size||st.k.has(x.k))&&(cal||!st.m||x.s.startsWith(st.m))&&(!st.fut||x.e>=today)&&(!st.mine||mineAny(x.id))&&(!q||q.split(/\s+/).every(w=>x.h.includes(w))));
+  const res=E.filter(x=>(!st.k.size||st.k.has(x.k))&&(cal||!st.m||x.s.startsWith(st.m))&&(st.past||x.e>=today)&&(!st.mine||mineAny(x.id))&&(!q||q.split(/\s+/).every(w=>x.h.includes(w))));
   document.querySelectorAll("#chips .chip").forEach(b=>b.setAttribute("aria-pressed",st.k.has(b.dataset.l)));
   document.querySelectorAll("#views button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v==st.v));
   $("sb").hidden=!sec;$("m-w").style.display=cal?"none":"";$("nav").style.display=cal?"":"none";
@@ -502,14 +504,14 @@ function render(){
   }else if(st.v=="m"){
     html=monthView(st.cm,byDay(res));n=res.filter(x=>x.s.slice(0,7)<=st.cm&&x.e.slice(0,7)>=st.cm).length;
     $("lab").textContent=mois(st.cm+"-01");
-    $("prev").disabled=st.cm<=minM;$("next").disabled=st.cm>=maxM;
+    $("prev").disabled=st.cm<=lo();$("next").disabled=st.cm>=maxM;
   }else{
     html=yearView(y,res,byDay(res));n=res.filter(x=>x.s.slice(0,4)<=y&&x.e.slice(0,4)>=y).length;
     $("lab").textContent=y;
-    $("prev").disabled=+y<=+minM.slice(0,4);$("next").disabled=+y>=+maxM.slice(0,4);
+    $("prev").disabled=+y<=+lo().slice(0,4);$("next").disabled=+y>=+maxM.slice(0,4);
   }
   const af=[];st.k.forEach(k=>af.push(["k:"+k,TL[k]]));
-  if(st.m&&!cal)af.push(["m",mois(st.m+"-01")]);if(st.fut)af.push(["f","Passées masquées"]);if(st.mine)af.push(["mine","Mes réponses"]);if(st.q)af.push(["q","« "+st.q+" »"]);
+  if(st.m&&!cal)af.push(["m",mois(st.m+"-01")]);if(st.past)af.push(["f","Passées affichées"]);if(st.mine)af.push(["mine","Mes réponses"]);if(st.q)af.push(["q","« "+st.q+" »"]);
   $("afl").innerHTML=af.map(([k,t])=>`<button class="ch" data-rm="${esc(k)}" aria-label="Retirer le filtre ${esc(t)}">${esc(t)} <span aria-hidden="true">×</span></button>`).join("");
   $("fn").textContent=af.length;$("fn").hidden=!af.length;
   $("dash").innerHTML=dh;$("mainx").classList.toggle("nodash",!dh);
@@ -535,8 +537,8 @@ $("list").onclick=e=>{
 };
 $("q").oninput=e=>{st.q=e.target.value;render()};
 $("m").onchange=e=>{st.m=e.target.value;render()};
-$("fut").onchange=e=>{st.fut=e.target.checked;render()};
-$("rst").onclick=()=>{st.k.clear();st.q="";st.m="";st.fut=false;$("q").value="";$("m").value="";$("fut").checked=false;st.mine=false;render()};
+$("fut").onchange=e=>{st.past=e.target.checked;buildFilters();render()};
+$("rst").onclick=()=>{st.k.clear();st.q="";st.m="";st.past=false;buildFilters();$("q").value="";$("m").value="";$("fut").checked=false;st.mine=false;render()};
 $("mine").onchange=e=>{st.mine=e.target.checked;render()};
 let CL={},RS={},PF={},RQ=[],CQ=[],EX=[],NT=[],CP={},JG={},UN=[];
 const ST={yes:"Je viens",maybe:"Je ne sais pas encore",no:"Je ne viens pas"};
@@ -915,7 +917,7 @@ $("bn").onclick=e=>{const b=e.target.closest("[data-sec]");if(b)setSec(b.dataset
 $("srch-b").onclick=()=>{const h=$("sr").hidden;$("sr").hidden=!h;$("srch-b").setAttribute("aria-expanded",String(h));if(h)$("q").focus()};
 $("fb").onclick=()=>$("filters").showModal();
 $("afl").onclick=e=>{const b=e.target.closest("[data-rm]");if(!b)return;const k=b.dataset.rm;
-  if(k.startsWith("k:"))st.k.delete(k.slice(2));else if(k=="m"){st.m="";$("m").value=""}else if(k=="f"){st.fut=false;$("fut").checked=false}else if(k=="mine")st.mine=false;else if(k=="q"){st.q="";$("q").value=""}
+  if(k.startsWith("k:"))st.k.delete(k.slice(2));else if(k=="m"){st.m="";$("m").value=""}else if(k=="f"){st.past=false;$("fut").checked=false;buildFilters()}else if(k=="mine")st.mine=false;else if(k=="q"){st.q="";$("q").value=""}
   render()};
 hashLoad();render();
 </script>
