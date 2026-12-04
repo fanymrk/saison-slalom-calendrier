@@ -1,5 +1,10 @@
 {
   "functions": {
-    "api/send-recap.js": { "maxDuration": 30 }
-  }
+    "api/send-recap.js": { "maxDuration": 30 },
+    "api/ffck-sync.js": { "maxDuration": 30 },
+    "api/cron.js": { "maxDuration": 60 }
+  },
+  "crons": [
+    { "path": "/api/cron", "schedule": "0 6 * * *" }
+  ]
 }
