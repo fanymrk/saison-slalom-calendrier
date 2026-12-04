@@ -2,6 +2,7 @@
 // Variables d'environnement à créer dans Vercel : SUPABASE_SECRET_KEY, SMTP_USER, SMTP_PASS
 // (facultatives : SUPABASE_URL, SMTP_HOST, SMTP_PORT)
 const { createClient } = require("@supabase/supabase-js");
+const { effReg } = require("../lib/ffck");
 const nodemailer = require("nodemailer");
 
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
@@ -41,7 +42,7 @@ module.exports = async (req, res) => {
     const get = async (q) => { const r = await q; if (r.error) throw r.error; return r.data; };
     const comp = await get(admin.from("competitions").select("*").eq("id", id).single());
     const club = await get(admin.from("competition_club").select("*").eq("competition_id", id).single());
-    if (!club || club.registration !== "closed") throw new Error("Passe d'abord les inscriptions sur « Fermées » pour envoyer le récap.");
+    if (!club || effReg(club) !== "closed") throw new Error("Passe d'abord les inscriptions sur « Fermées » pour envoyer le récap.");
     const [resp, comps, judges, profiles, exc, contacts, logs] = await Promise.all([
       get(admin.from("responses").select("*").eq("competition_id", id)),
       get(admin.from("companions").select("*").eq("competition_id", id)),
