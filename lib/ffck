@@ -1,0 +1,126 @@
+// Outils partagés : lecture du centre d'inscription FFCK et calcul des dates de réponse.
+const FFCK_LIST = "https://compet.ffck.org/inscriptions/competition.php";
+const FFCK_URL = (code) => "https://compet.ffck.org/inscriptions/participant.php?code=" + code;
+
+const strip = (h) => String(h || "").replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&")
+  .replace(/&#0?39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
+const norm = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+
+// Heure de Paris -> ISO (UTC), heure d'été et d'hiver comprises
+function parisToIso(y, mo, d, h = 0, mi = 0) {
+  const fmt = new Intl.DateTimeFormat("en-US", { timeZone: "Europe/Paris", hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric" });
+  const off = (t) => { const p = Object.fromEntries(fmt.formatToParts(new Date(t)).map((x) => [x.type, x.value])); return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute) - t; };
+  const guess = Date.UTC(y, mo - 1, d, h, mi);
+  let t = guess - off(guess); t = guess - off(t);
+  return new Date(t).toISOString();
+}
+
+// État de l'inscription FFCK d'après le texte de l'icône
+function ffckState(txt) {
+  const t = norm(txt);
+  if (/ouvert/.test(t)) return "open";
+  if (/confirm/.test(t)) return "confirm";
+  if (/ferm|clos|cloture|verrou|lock/.test(t)) return "closed";
+  return "unknown";
+}
+
+// Lit la page « Liste des compétitions » : une ligne par compétition
+function parseList(html) {
+  const rows = [];
+  const tot = String(html).match(/Liste des Comp[ée]titions\s*:\s*(\d+)\s*au total/i);
+  for (const tr of String(html).split(/<tr[\s>]/i).slice(1)) {
+    const cells = [...tr.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/gi)].map((m) => m[1]);
+    if (cells.length < 9) continue;
+    const code = (strip(cells[0]).match(/\d{3,}/) || [])[0];
+    const dm = (s) => (strip(s).match(/(\d{2})\/(\d{2})\/(\d{4})/) || []);
+    const [, d1, m1, y1] = dm(cells[2]), [, d2, m2, y2] = dm(cells[3]);
+    if (!code || !d1) continue;
+    const st = (cells[1].match(/(?:title|alt)\s*=\s*"([^"]*)"/i) || [, strip(cells[1])])[1];
+    const cl = strip(cells[5]).match(/(\d{2})\/(\d{2})\/(\d{4})(?:\s+(\d{1,2})\s*h\s*(\d{2}))?/);
+    const ville = strip(cells[6]);
+    rows.push({
+      code, state: ffckState(st),
+      start: `${y1}-${m1}-${d1}`, end: d2 ? `${y2}-${m2}-${d2}` : `${y1}-${m1}-${d1}`,
+      name: strip(cells[4]),
+      closes_at: cl ? parisToIso(+cl[3], +cl[2], +cl[1], cl[4] ? +cl[4] : 23, cl[5] ? +cl[5] : 0) : null,
+      postal: (ville.match(/^\d{5}/) || [""])[0], city: ville.replace(/^\d{5}\s*/, ""),
+      act: strip(cells[7]), level: strip(cells[8]),
+    });
+  }
+  return { rows, total: tot ? +tot[1] : null };
+}
+
+// Associe une ligne FFCK à une compétition du calendrier : même date de début, même ville, nom le plus proche
+function matchRow(r, comps) {
+  const cn = norm(r.city);
+  let cand = comps.filter((c) => c.start_date === r.start && (() => { const p = norm(c.place); return p && cn && (p === cn || p.includes(cn) || cn.includes(p)); })());
+  if (cand.length > 1) {
+    const tok = (t) => new Set(norm(t).split(" ").filter((w) => w.length > 2));
+    const rt = tok(r.name), score = (c) => [...tok(c.name)].filter((w) => rt.has(w)).length + (c.end_date === r.end ? 1 : 0);
+    const ranked = cand.map((c) => [score(c), c]).sort((a, b) => b[0] - a[0]);
+    if (ranked.length > 1 && ranked[0][0] === ranked[1][0]) return { ambiguous: true };
+    cand = [ranked[0][1]];
+  }
+  return cand.length ? { comp: cand[0] } : { none: true };
+}
+
+// Statut effectif (même règle que la base de données)
+const effReg = (cc, now = Date.now()) =>
+  cc.registration === "closed" ? "closed"
+  : cc.closes_at && now >= Date.parse(cc.closes_at) ? "closed"
+  : cc.registration === "pending" && cc.opens_at && now >= Date.parse(cc.opens_at) ? "open"
+  : cc.registration;
+
+// Ce que la synchronisation écrit pour une compétition
+function buildPatch(r, club, settings, now = Date.now()) {
+  const patch = { ffck_code: r.code, ffck_url: FFCK_URL(r.code), ffck_state: r.state, ffck_closes_at: r.closes_at, ffck_synced_at: new Date(now).toISOString() };
+  if (club.schedule_source !== "manual" && club.club_plan !== "no") {
+    const margin = (settings && settings.ffck_margin_days != null ? settings.ffck_margin_days : 1) * 864e5;
+    if (r.closes_at) {
+      const t = Date.parse(r.closes_at) - margin;
+      patch.closes_at = t > now + 12 * 36e5 ? new Date(t).toISOString() : r.closes_at;   // jamais un blocage brutal : au moins 12 h de réponse
+    }
+    if (r.state === "open" && club.registration === "pending" && !(club.opens_at && Date.parse(club.opens_at) <= now)) patch.opens_at = new Date(now).toISOString();
+    if (r.state === "closed" || r.state === "confirm") patch.closes_at = club.closes_at && Date.parse(club.closes_at) < now ? club.closes_at : new Date(now).toISOString();
+    patch.schedule_source = "ffck";
+  }
+  return patch;
+}
+
+async function fetchList() {
+  const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 20000);
+  try {
+    const r = await fetch(FFCK_LIST, { headers: { "User-Agent": "Mozilla/5.0 (CK Lagny calendrier)", Accept: "text/html" }, signal: ctl.signal });
+    if (!r.ok) throw new Error("Le centre d'inscription FFCK répond " + r.status);
+    return await r.text();
+  } finally { clearTimeout(to); }
+}
+
+// Synchronisation complète : lit la FFCK, met à jour les compétitions rapprochées, applique les dates
+async function runSync(admin, fetcher = fetchList) {
+  const html = await fetcher();
+  const { rows, total } = parseList(html);
+  if (!rows.length) throw new Error("Aucune compétition lue sur la page FFCK (la page a peut-être changé).");
+  const sla = rows.filter((r) => /^SLA$/i.test(r.act));
+  const get = async (q) => { const r = await q; if (r.error) throw r.error; return r.data; };
+  const comps = await get(admin.from("competitions").select("id,name,start_date,end_date,place"));
+  const clubs = Object.fromEntries((await get(admin.from("competition_club").select("*"))).map((c) => [c.competition_id, c]));
+  const settingsRows = await get(admin.from("club_settings").select("*").eq("id", 1));
+  const settings = (settingsRows || [])[0] || {};
+  const out = { found: rows.length, total, slalom: sla.length, matched: 0, updated: 0, unmatched: [], ambiguous: [], incomplete: total != null && total > rows.length };
+  for (const r of sla) {
+    const m = matchRow(r, comps);
+    if (m.ambiguous) { out.ambiguous.push(`${r.start} ${r.city} (${r.name})`); continue; }
+    if (m.none) { out.unmatched.push(`${r.start} ${r.city} (${r.name})`); continue; }
+    out.matched++;
+    const club = clubs[m.comp.id]; if (!club) continue;
+    const { error } = await admin.from("competition_club").update(buildPatch(r, club, settings)).eq("competition_id", m.comp.id);
+    if (error) throw error;
+    out.updated++;
+  }
+  await admin.rpc("apply_schedules");
+  await admin.from("club_settings").update({ last_ffck_sync: new Date().toISOString() }).eq("id", 1);
+  return out;
+}
+
+module.exports = { FFCK_LIST, FFCK_URL, strip, norm, parisToIso, ffckState, parseList, matchRow, effReg, buildPatch, runSync };
