@@ -76,7 +76,7 @@ dialog::backdrop{background:rgba(7,18,63,.55)}
 .hp ul{padding-left:20px;margin:6px 0}
 .hp .tag{margin:0 4px 0 0}
 .hp .x{display:block;margin:22px 0 0;background:var(--ink);color:#fff;border:0;border-radius:99px;padding:12px 24px;font:600 15px "DM Sans",sans-serif;cursor:pointer}
-.hp input[type=text],.hp input[type=password],.hp input[type=date],.hp input[type=email]{width:100%;height:44px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font:500 16px "DM Sans",sans-serif;margin:4px 0 12px;color:var(--ink)}
+.hp input[type=text],.hp input[type=password],.hp input[type=date],.hp input[type=email],.hp input[type=url],.hp input[type=number],.hp input[type=datetime-local]{width:100%;height:44px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font:500 16px "DM Sans",sans-serif;margin:4px 0 12px;color:var(--ink)}
 .hp label.f{font-size:14px;font-weight:600}
 .er{color:#C8161D;font-size:14px;min-height:20px}
 #adm-d{max-width:760px}
@@ -104,6 +104,7 @@ dialog::backdrop{background:rgba(7,18,63,.55)}
 .nt-b{display:block;width:100%;text-align:left;border:0;background:none;font:inherit;cursor:pointer;padding:0;color:inherit}
 .nt small{display:block;color:var(--mute);font-weight:400;font-size:12px;margin-top:2px}
 .who{margin:6px 0 10px}
+.hp a.x{text-align:center;text-decoration:none;box-sizing:border-box;margin:14px 0 6px}
 .mb select[data-parent]{margin-top:6px;max-width:100%}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
@@ -245,6 +246,7 @@ main h2 span{font:500 14px "DM Sans",sans-serif;color:var(--mute);margin:0}
 <li><b>Niveau ou catégorie non adaptés</b> : tu peux consulter la fiche, mais pas répondre, sauf autorisation de l'administrateur.</li>
 <li><b>Ton calendrier</b> : ta prochaine compétition confirmée s'affiche en haut de la liste. Un trait plein marque « Je viens », un trait clair « Je ne sais pas encore », et une carte barrée « Je ne viens pas ». Le filtre « Mes réponses seulement » ne garde que tes compétitions, et l'onglet <b>Mes compétitions</b> regroupe ce qu'il te reste à répondre et tes réponses.</li>
 <li><b>Notifications</b> : dans le menu de ton compte, juste au-dessus de « Déconnexion ». Tu es prévenu d'une nouvelle compétition, de l'ouverture des inscriptions, d'une modification ou d'une nouvelle information. Clique sur une notification pour ouvrir la compétition, ou sur « Marquer comme lue ».</li>
+<li><b>Inscription officielle</b> : quand la fiche a un lien, le bouton « Inscription officielle FFCK » ouvre la page de la compétition sur le centre d'inscription de la fédération. L'inscription officielle se fait là-bas, pas sur ce site.</li>
 <li><b>Mes profils</b> : pour répondre à la place d'une autre personne (par exemple ton enfant), demande à l'administrateur de créer son profil et de le rattacher à ton compte. Dans la fiche d'une compétition, choisis ensuite « Moi » ou son prénom avant de répondre. Chaque personne a sa propre réponse. L'administrateur règle ses embarcations et ses niveaux. Le menu « Mes profils » apparaît dès qu'un profil est rattaché.</li>
 </ul>
 <div id="help-coach" hidden>
@@ -261,7 +263,8 @@ main h2 span{font:500 14px "DM Sans",sans-serif;color:var(--mute);margin:0}
 <ul>
 <li><b>Membres</b> : ajoute un compte (prénom, nom, code de 6 caractères minimum, rôle Adhérent ou Entraîneur) ou un profil Enfant, que tu rattaches à son parent : l'enfant ne se connecte pas, son parent répond pour lui, coche ses embarcations (K1, C1) avec les niveaux autorisés dans chacune (ex. K1 : N2 et R, C1 : N3 et R), change son code, désactive ou supprime son compte.</li>
 <li><b>Nouvelle compétition</b> : crée une compétition. Pour modifier ou supprimer une compétition, ouvre sa fiche et descends en bas.</li>
-<li><b>Fiche</b> : coche « CK Lagny envisage d'y participer », ouvre ou ferme les inscriptions, ajoute infos, liens et liste de départ.</li>
+<li><b>Fiche</b> : indique si CK Lagny envisage d'y participer (Oui, Non, À confirmer), le statut des réponses (En attente, Ouverte, Fermée) avec leurs dates d'ouverture et de fermeture (appliquées automatiquement, même si personne n'ouvre le site), le lien d'inscription FFCK, puis les infos, liens et la liste de départ.</li>
+<li><b>Réglages automatiques</b> : les règles par défaut (ouverture, fermeture, marge avant la clôture FFCK) et le bouton « Lire la FFCK maintenant ». Le site lit aussi le centre d'inscription FFCK chaque matin pour remplir les liens et les dates de clôture.</li>
 <li><b>Récap</b> : quand les inscriptions d'une compétition sont « Fermées », le bouton « Envoyer le récap et prévenir les participants » envoie le récap, la liste à inscrire à l'entraîneur et une confirmation à chaque compétiteur. Renseigne d'abord les adresses e-mail dans « Membres ».</li>
 <li><b>Activité des membres</b> : elle signale les réponses et les demandes. Dans la fiche, accepte ou refuse les demandes, déverrouille une réponse, ou autorise exceptionnellement un membre.</li>
 </ul>
@@ -282,6 +285,22 @@ main h2 span{font:500 14px "DM Sans",sans-serif;color:var(--mute);margin:0}
 <p>Voici les personnes dont tu gères les réponses depuis ton compte. Pour en rattacher une (par exemple ton enfant), demande à l'administrateur : lui seul peut créer le profil et le relier à ton compte.</p>
 <div id="pf-l"></div>
 <button class="x" type="button" data-close>Fermer</button>
+</div></dialog>
+<dialog id="cfg" aria-labelledby="cf-t"><div class="hp">
+<h2 id="cf-t">Réglages automatiques</h2>
+<p>Ces règles s'appliquent aux nouvelles compétitions. Quand la FFCK donne une date de clôture, elle passe avant.</p>
+<form id="cf-f">
+<label class="f" for="cf-o">Ouverture des réponses : jours avant la compétition (vide = pas d'ouverture automatique)</label><input id="cf-o" type="number" min="0" max="365">
+<label class="f" for="cf-c">Fermeture des réponses : jours avant la compétition (vide = pas de fermeture automatique)</label><input id="cf-c" type="number" min="0" max="365">
+<label class="f" for="cf-m">Marge avant la clôture FFCK : les réponses se ferment ce nombre de jours avant</label><input id="cf-m" type="number" min="0" max="30">
+<label class="f" for="cf-r">Rappel à l'entraîneur : jours avant la fermeture</label><input id="cf-r" type="number" min="1" max="30">
+<div class="er" id="cf-e" role="alert"></div>
+<button class="x" type="submit">Enregistrer</button>
+</form>
+<h3>Actions</h3>
+<div class="row"><button class="chip" type="button" id="cf-apply">Appliquer ces règles aux compétitions sans dates</button><button class="chip" type="button" id="cf-sync">Lire la FFCK maintenant</button></div>
+<p class="mu" id="cf-s"></p>
+<button class="link" type="button" data-close>Fermer</button>
 </div></dialog>
 <dialog id="login" aria-labelledby="lg-t"><form id="lf" class="hp">
 <h2 id="lg-t" tabindex="-1" autofocus>Connexion membre</h2>
@@ -430,7 +449,7 @@ function mineView(){
   const up=E.filter(x=>x.e>=today),coach=me.role=="coach",ac=actors(),multi=ac.length>1;let html="";
   ac.forEach(a=>{
     const rf=x=>a.id==me.id?myR(x.id):respOf(x.id,a.id),sx=x=>(rf(x)||{}).status;
-    const todo=up.filter(x=>{const c=CL[x.id];return !rf(x)&&c&&c.registration=="open"&&(coach||eligible(x,c,a))});
+    const todo=up.filter(x=>{const c=CL[x.id];return !rf(x)&&c&&effReg(c)=="open"&&(coach||eligible(x,c,a))});
     const groups=coach?[["À indiquer",todo],["Je viens (accompagnateur)",up.filter(x=>sx(x)=="yes")],["Je ne sais pas encore",up.filter(x=>sx(x)=="maybe")],["Je ne viens pas",up.filter(x=>sx(x)=="no")]]
       :[["À répondre",todo],["Je viens",up.filter(x=>sx(x)=="yes")],["Je ne sais pas encore",up.filter(x=>sx(x)=="maybe")],["Je ne viens pas",up.filter(x=>sx(x)=="no")]];
     const pre=multi?esc(a.id==me.id?"Moi":a.first_name)+" — ":"";
@@ -551,7 +570,7 @@ const actors=()=>me?(me.role=="coach"?[me]:[me,...Object.values(PF).filter(p=>p.
 const actorProf=()=>actors().find(p=>p.id==st.who)||me;
 const mineAny=id=>me&&(me.role=="coach"?!!myR(id):actors().some(a=>respOf(id,a.id)));
 const pastille=x=>{const c=CL[x.id];if(!c)return"";
-  let h=c.club_considering?'<span class="cl">CK Lagny envisage d\'y participer</span>':"";
+  let h=c.club_plan=="yes"?'<span class="cl">CK Lagny envisage d\'y participer</span>':"";
   actors().forEach(a=>{const r=a.id==me.id?myR(x.id):respOf(x.id,a.id);if(!r)return;
     const who=a.id==me.id?"":esc(a.first_name)+" · ",lab=me.role=="coach"&&a.id==me.id?CST[r.status]:ST[r.status];
     h+=`<span class="cl my ${r.status}">${who}${lab}${r.status=="yes"&&r.boats&&r.boats.length?" "+r.boats.join("+"):""}${r.locked?" ✓":""}</span>`});
@@ -560,6 +579,7 @@ const hov=x=>{if(!me||!CL[x.id])return"";const l=RS[x.id]||[];
   return' title="'+esc(["yes","maybe","no"].map(s=>{const g=l.filter(r=>r.status==s).map(r=>(PF[r.member_id]?PF[r.member_id].first_name+" "+PF[r.member_id].last_name:"Un membre")+(r.boats&&r.boats.length?" ("+r.boats.join("+")+")":""));return ST[s]+" ("+g.length+")"+(g.length?" : "+g.join(", "):"")}).concat(["Accompagnateurs ("+(CP[x.id]||[]).filter(r=>r.status=="yes").length+")","Juges ("+(JG[x.id]||[]).length+")"]).join("\n"))+'"'};
 async function loadData(){
   if(!sb)return;
+  try{await sb.rpc("apply_schedules")}catch(e){}   // applique les ouvertures / fermetures dont la date est passée
   const{data,error}=await sb.from("competitions").select("*").order("start_date");
   if(error||!data||!data.length)return;
   E=data.map(c=>({id:c.id,s:c.start_date,e:c.end_date,n:c.name,l:c.place,o:c.organizer||"",k:c.level,cat:c.categories||[],h:norm(c.name+" "+c.place+" "+(c.organizer||""))}));
@@ -600,7 +620,7 @@ const nm=id=>{const p=PF[id];if(!p)return"Un membre";const g=p.guardian_id&&PF[p
 function partHtml(x,c){
   if(me.role=="coach"){
     const m=(CP[x.id]||[]).find(r=>r.member_id==me.id),h0="<h3>Ma réponse (accompagnateur)</h3>";
-    if(c.registration!="open")return h0+"<p>Les réponses ne sont pas ouvertes pour cette compétition."+(m?" Ta réponse enregistrée : <b>"+ST[m.status]+"</b>.":"")+"</p>";
+    if(effReg(c)!="open")return h0+"<p>Les réponses ne sont pas ouvertes pour cette compétition."+(m?" Ta réponse enregistrée : <b>"+ST[m.status]+"</b>.":"")+"</p>";
     return h0+`<p>Statut : <b>Accompagnateur</b>${m?" · "+ST[m.status]:" · pas encore de réponse"}</p><div class="row">`
       +["yes","maybe","no"].map(s=>`<button class="chip" data-act="cp" data-s="${s}" data-id="${x.id}" style="--col:var(--accent)"${m&&m.status==s?' aria-pressed="true"':""}>${ST[s]}</button>`).join("")+"</div>";
   }
@@ -609,7 +629,7 @@ function partHtml(x,c){
   const cq=CQ.filter(q=>q.competition_id==x.id&&q.member_id==a.id).sort((p,q)=>q.id-p.id)[0];
   let h=`<h3>${self?"Ma participation":"Participation de "+nA}</h3>`;
   if(ac.length>1)h+='<div class="row who" role="group" aria-label="Répondre pour">'+ac.map(p=>`<button class="chip" data-act="who" data-id="${x.id}" data-w="${p.id}" style="--col:var(--accent)"${p.id==a.id?' aria-pressed="true"':""}>${p.id==me.id?"Moi":esc(p.first_name)}</button>`).join("")+"</div>";
-  if(c.registration=="open"){
+  if(effReg(c)=="open"){
     if(!eligible(x,c,a))return h+(self?"<p>Tu n'as pas le niveau ou la catégorie requis pour cette compétition. Tu peux consulter les informations et les réponses des autres membres.</p>":`<p>${nA} n'a pas le niveau ou la catégorie requis pour cette compétition, ou l'administrateur n'a pas encore réglé ses niveaux.</p>`);
     if(r&&r.locked){
       h+=`<p>${self?"Ta réponse":"Réponse de "+nA} : <b>${ST[r.status]}${r.boats&&r.boats.length?" en "+r.boats.join(" + "):""}</b> (confirmée).</p>`;
@@ -640,9 +660,9 @@ function listHtml(x){
   return"<h3>Autres réponses des membres</h3>"+["maybe","no"].map(s=>{const n=g(s).length+gc(s).length;
     return`<p><b>${ST[s]}</b> (${n})${n?" : ":""}`+[...g(s).map(r=>nm(r.member_id)+(adm&&r.locked?` <button class="link" data-act="unl" data-id="${x.id}" data-m="${r.member_id}">Déverrouiller</button>`:"")),...gc(s).map(r=>nm(r.member_id)+' <span class="cl">Accompagnateur</span>')].join(", ")+"</p>"}).join("");
 }
-const recapHtml=(x,c)=>"<h3>Récap et e-mails</h3>"+(c.registration=="closed"
+const recapHtml=(x,c)=>"<h3>Récap et e-mails</h3>"+(effReg(c)=="closed"
   ?`<p>Envoie le récap, la liste à l'entraîneur et une confirmation à chaque compétiteur qui vient.</p><button class="chip" data-act="recap" data-id="${x.id}">Envoyer le récap et prévenir les participants</button>`
-  :"<p>Passe d'abord les inscriptions sur « Fermées » pour pouvoir envoyer le récap.</p>");
+  :"<p>Le récap peut être envoyé une fois les réponses fermées (statut « Fermée »).</p>");
 function admExtra(x){
   let h="";const rq=RQ.filter(q=>q.competition_id==x.id&&q.status=="pending"),cq=CQ.filter(q=>q.competition_id==x.id&&q.status=="pending");
   if(rq.length||cq.length){h+="<h3>Demandes à traiter</h3>";
@@ -708,10 +728,20 @@ $("notif-l").addEventListener("click",async e=>{const p=e.target.closest("[data-
   $("notif").close();await loadData();openFiche(+p.dataset.c)});
 $("notif-all").onclick=async()=>{await sb.from("notifications").update({read:true}).eq("read",false);await loadData();ntList()};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadData()});
-const REG={open:"ouvertes",closed:"fermées",not_planned:"participation non prévue"};
+const REG={pending:"en attente",open:"ouvertes",closed:"fermées"};
+const effReg=c=>{if(!c)return"pending";const n=Date.now();if(c.registration=="closed")return"closed";if(c.closes_at&&n>=Date.parse(c.closes_at))return"closed";if(c.registration=="pending"&&c.opens_at&&n>=Date.parse(c.opens_at))return"open";return c.registration};
+const fmtDT=iso=>iso?new Date(iso).toLocaleString("fr-FR",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"";
+const toLoc=iso=>{if(!iso)return"";const d=new Date(iso);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)};
+const FFST={open:"inscriptions ouvertes",closed:"inscriptions closes",confirm:"phase de confirmation",unknown:"état inconnu"};
 const adminForm=(x,c)=>`<h3>Espace administrateur</h3><form id="fa" data-id="${x.id}">
-<label class="f"><input type="checkbox" name="cc"${c.club_considering?" checked":""}> CK Lagny envisage d'y participer</label>
-<label class="f" for="fa-r">Inscriptions</label><select id="fa-r" name="reg"><option value="closed">Fermées</option><option value="open">Ouvertes</option><option value="not_planned">Participation non prévue</option></select>
+<label class="f" for="fa-p">CK Lagny envisage d'y participer ?</label><select id="fa-p" name="plan"><option value="tbd">À confirmer</option><option value="yes">Oui</option><option value="no">Non</option></select>
+<label class="f" for="fa-r">Statut des réponses</label><select id="fa-r" name="reg"><option value="pending">En attente</option><option value="open">Ouverte</option><option value="closed">Fermée</option></select>
+<p class="mu">État actuel : <b>${REG[effReg(c)]}</b>. Le site applique les dates ci-dessous tout seul, même si personne n'ouvre la page.</p>
+<label class="f"><input type="checkbox" id="fa-auto" name="auto"${c.schedule_source!="manual"?" checked":""}> Dates automatiques (FFCK ou valeurs par défaut)</label>
+<label class="f" for="fa-o">Ouverture des réponses</label><input id="fa-o" name="opens" type="datetime-local" value="${toLoc(c.opens_at)}">
+<label class="f" for="fa-c">Fermeture des réponses</label><input id="fa-c" name="closes" type="datetime-local" value="${toLoc(c.closes_at)}">
+<label class="f" for="fa-u">Lien d'inscription FFCK</label><input id="fa-u" name="ffck" type="url" placeholder="https://compet.ffck.org/inscriptions/participant.php?code=…" value="${esc(c.ffck_url||"")}">
+<p class="mu">${c.ffck_state?`FFCK : ${FFST[c.ffck_state]||esc(c.ffck_state)}${c.ffck_closes_at?" · clôture "+fmtDT(c.ffck_closes_at):""} · lu le ${fmtDT(c.ffck_synced_at)}`:"Pas encore lu sur le centre d'inscription FFCK."}</p>
 <label class="f" for="fa-i">Informations pratiques</label><textarea id="fa-i" name="info" rows="4">${esc(c.practical_info||"")}</textarea>
 <label class="f" for="fa-l">Liens et documents (une ligne par lien : Titre | https://…)</label><textarea id="fa-l" name="links" rows="3">${esc((c.links||[]).map(l=>(l.label||"")+" | "+l.url).join("\n"))}</textarea>
 <label class="f" for="fa-s">Liste de départ</label><textarea id="fa-s" name="sl" rows="4">${esc(c.start_list||"")}</textarea>
@@ -722,7 +752,11 @@ function openFiche(id){
   let h=`<button class="back" type="button" data-close>‹ Retour au calendrier</button><h2>${esc(x.n)}</h2><p><span class="tag" data-l="${x.k}" style="--col:${L[x.k][1]}">${TL[x.k]}</span><b>${dl(x)}</b> · ${esc(x.l)}</p><p>${esc(x.o)}</p>`;
   if(!me)h+='<p>Connecte-toi en tant que membre pour voir les informations du club.</p>';
   else if(c){
-    h+=`<h3>Participation du club</h3><p>${c.club_considering?'<span class="cl">CK Lagny envisage d\'y participer</span> ':""}Inscriptions : <b>${REG[c.registration]}</b></p>`;
+    const er=effReg(c);
+    h+=`<h3>Participation du club</h3><p>${c.club_plan=="yes"?'<span class="cl">CK Lagny envisage d\'y participer</span> ':""}Réponses : <b>${REG[er]}</b></p>`;
+    if(er=="pending"&&c.opens_at)h+=`<p class="mu">Ouverture prévue : ${fmtDT(c.opens_at)}</p>`;
+    if(er=="open"&&c.closes_at)h+=`<p class="mu">Fermeture des réponses : ${fmtDT(c.closes_at)}</p>`;
+    if(c.ffck_url&&/^https:\/\//i.test(c.ffck_url))h+=`<a class="x" href="${esc(c.ffck_url)}" target="_blank" rel="noopener noreferrer">Inscription officielle FFCK ↗</a>`+(c.ffck_closes_at?`<p class="mu">Clôture des inscriptions FFCK : ${fmtDT(c.ffck_closes_at)}</p>`:"");
     if(c.practical_info)h+=`<h3>Informations pratiques</h3><p style="white-space:pre-line">${esc(c.practical_info)}</p>`;
     const lk=(c.links||[]).filter(l=>/^https?:\/\//.test(l.url));
     if(lk.length)h+="<h3>Liens et documents</h3><ul>"+lk.map(l=>`<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label||l.url)}</a></li>`).join("")+"</ul>";
@@ -731,7 +765,7 @@ function openFiche(id){
   }
   if(adm)h+=(c?recapHtml(x,c)+admExtra(x)+adminForm(x,c):"")+compForm(x);
   $("fiche-c").innerHTML=h+'<button class="x" type="button" data-close>Fermer</button>';
-  if(adm&&c)$("fa-r").value=c.registration;
+  if(adm&&c){$("fa-r").value=c.registration;$("fa-p").value=c.club_plan||"tbd"}
   if(!$("fiche").open)$("fiche").showModal();
 }
 const openCard=e=>{const a=e.target.closest("article[data-id]");if(a&&a.dataset.id)openFiche(+a.dataset.id)};
@@ -753,7 +787,11 @@ $("fiche-c").onsubmit=async e=>{e.preventDefault();
     await loadData();if(id)openFiche(id);else $("fiche").close();return;
   }
   const links=(fd.get("links")||"").split("\n").map(t=>t.trim()).filter(Boolean).map(t=>{const[i,j]=t.split("|");return j?{label:i.trim(),url:j.trim()}:{label:"",url:i.trim()}});
-  const row={club_considering:fd.get("cc")=="on",registration:fd.get("reg"),practical_info:fd.get("info"),links,start_list:fd.get("sl")};
+  const auto=fd.get("auto")=="on",ffck=(fd.get("ffck")||"").trim();
+  if(ffck&&!/^https:\/\//i.test(ffck)){$("fa-e").textContent="Le lien FFCK doit commencer par https://";return}
+  const row={club_plan:fd.get("plan"),club_considering:fd.get("plan")=="yes",registration:fd.get("reg"),practical_info:fd.get("info"),links,start_list:fd.get("sl"),ffck_url:ffck||null};
+  if(!auto){row.opens_at=fd.get("opens")?new Date(fd.get("opens")).toISOString():null;row.closes_at=fd.get("closes")?new Date(fd.get("closes")).toISOString():null;row.schedule_source="manual"}
+  else if((CL[id]||{}).schedule_source=="manual")row.schedule_source="default";
   const{error}=await sb.from("competition_club").update(row).eq("competition_id",id);
   if(error){$("fa-e").textContent="Erreur : "+error.message;return}
   CL[id]={...CL[id],...row};$("fiche").close();render();
@@ -770,7 +808,7 @@ function drawAcct(){
   const an=NT.filter(n=>!n.read).length,uu=UN.filter(n=>!n.read).length,adm=me&&me.role=="admin",R={admin:"Administrateur",coach:"Entraîneur",member:"Adhérent"},bd=n=>n?` <span class="bdg">${n}</span>`:"";
   $("acct").innerHTML=me?`<button class="me" id="acct-b" aria-haspopup="dialog">${esc(me.first_name)}${bd((adm?an:0)+uu)}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`:'<button class="chip" id="in">Se connecter</button>';
   $("menu-l").innerHTML=(me?`<div class="mh0"><b>${esc(me.first_name)} ${esc(me.last_name)}</b><small>${R[me.role]||""}</small></div>`:'<div class="mh0"><b>Invité</b><small>Calendrier public uniquement</small></div>')
-    +(adm?`<button id="adm">Membres</button><button id="nc">Nouvelle compétition</button><button id="nt">Activité des membres${bd(an)}</button>`:"")
+    +(adm?`<button id="adm">Membres</button><button id="nc">Nouvelle compétition</button><button id="nt">Activité des membres${bd(an)}</button><button id="cfg-b">Réglages automatiques</button>`:"")
     +(me&&me.role!="coach"&&actors().length>1?'<button id="pf">Mes profils</button>':"")
     +'<button id="mn-help">Comment ça marche</button>'
     +(me?`<button id="un">Notifications${bd(uu)}</button><button id="out" class="dg">Déconnexion</button>`:'<button id="in2">Se connecter</button>');
@@ -813,6 +851,7 @@ if(sb){
     else if(id=="adm"){$("adm-d").showModal();admList()}
     else if(id=="nc"){$("fiche-c").innerHTML=compForm(null)+'<button class="x" type="button" data-close>Fermer</button>';$("fiche").showModal()}
     else if(id=="nt"){ntList();$("notif").showModal()}
+    else if(id=="cfg-b")openCfg()
     else if(id=="mn-help")$("help-btn").click()
     else if(id=="pf"){profList();$("profs").showModal()}
     else if(id=="un"){$("unotif").showModal();unList();loadData().then(unList)}};
@@ -910,6 +949,24 @@ if(sb){
       await sb.from("user_notifications").update({read:true}).eq("id",+row.dataset.n);await loadData();
       if(c){$("unotif").close();openFiche(+c)}else unList()}});
   $("un-all").onclick=async()=>{await sb.from("user_notifications").update({read:true}).eq("read",false);await loadData();unList()};
+}
+async function openCfg(){
+  $("cf-e").textContent="";
+  const{data}=await sb.from("club_settings").select("*").eq("id",1).maybeSingle();const c=data||{};
+  $("cf-o").value=c.default_open_days??"";$("cf-c").value=c.default_close_days??"";$("cf-m").value=c.ffck_margin_days??1;$("cf-r").value=c.reminder_days??3;
+  $("cf-s").textContent=c.last_ffck_sync?"Dernière lecture de la FFCK : "+fmtDT(c.last_ffck_sync):"La FFCK n'a pas encore été lue.";
+  $("cfg").showModal();
+}
+if(sb){
+  $("cf-f").onsubmit=async e=>{e.preventDefault();const n=v=>v===""?null:+v;
+    const{error}=await sb.from("club_settings").update({default_open_days:n($("cf-o").value),default_close_days:n($("cf-c").value),ffck_margin_days:+($("cf-m").value||1),reminder_days:+($("cf-r").value||3)}).eq("id",1);
+    $("cf-e").textContent=error?"Erreur : "+error.message:"Enregistré."};
+  $("cf-apply").onclick=async()=>{const{data,error}=await sb.rpc("apply_default_schedules");$("cf-s").textContent=error?"Erreur : "+error.message:data+" compétition(s) à venir ont reçu des dates par défaut.";await loadData()};
+  $("cf-sync").onclick=async()=>{$("cf-s").textContent="Lecture de la FFCK en cours…";
+    try{const r=await api("sync",{},"/api/ffck-sync");await loadData();
+      $("cf-s").textContent="FFCK : "+r.slalom+" compétitions de slalom lues, "+r.matched+" rapprochées de ton calendrier."+(r.unmatched.length?" Non rapprochées : "+r.unmatched.join(" ; ")+".":"")+(r.ambiguous.length?" Ambiguës : "+r.ambiguous.join(" ; ")+".":"")+(r.incomplete?" La liste FFCK est paginée : certaines compétitions ne sont peut-être pas lues.":"")}
+    catch(err){$("cf-s").textContent="Erreur : "+err.message}};
+  $("fiche-c").addEventListener("input",e=>{if(e.target.id=="fa-o"||e.target.id=="fa-c"){const a=$("fa-auto");if(a)a.checked=false}});
 }
 const setSec=v=>{st.sec=v;st.sel="";render();window.scrollTo({top:0})};
 $("secs").onclick=e=>{const b=e.target.closest("[data-sec]");if(b)setSec(b.dataset.sec)};
