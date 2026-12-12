@@ -104,6 +104,15 @@ dialog::backdrop{background:rgba(7,18,63,.55)}
 .nt-b{display:block;width:100%;text-align:left;border:0;background:none;font:inherit;cursor:pointer;padding:0;color:inherit}
 .nt small{display:block;color:var(--mute);font-weight:400;font-size:12px;margin-top:2px}
 .who{margin:6px 0 10px}
+.sv-nav{margin:14px 0 10px;flex-wrap:nowrap}.sv-nav select{flex:1;min-width:0}
+.card2{background:#fff;border-radius:24px;padding:24px;margin-bottom:12px}
+.sv-h{font:800 32px/1.1 "Bricolage Grotesque",sans-serif;margin:8px 0 2px}
+.sv-big{display:flex;align-items:baseline;gap:10px;margin:16px 0 4px}.sv-big b{font:800 64px/1 "Bricolage Grotesque",sans-serif;color:var(--accent)}.sv-big span{font:600 18px "DM Sans",sans-serif}
+.sv h3{font:800 17px "Bricolage Grotesque",sans-serif;margin:22px 0 6px;color:var(--accent)}
+.sv-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:44px;padding:8px 0;border-bottom:1px solid #E3EAF8;font:500 16px "DM Sans",sans-serif}.sv-n{flex:1;min-width:140px}
+.sv-nx{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;width:100%;text-align:left;border:0;background:#fff;border-radius:16px;padding:14px 16px;margin:6px 0;font:500 15px "DM Sans",sans-serif;cursor:pointer;color:var(--ink)}
+.cl.sv-s.open{background:#1262D6;color:#fff}.cl.sv-s.closed{background:#07123F;color:#fff}.cl.sv-s.pending{background:#E4E8F2;color:#4A5B8A}
+a.chip{text-decoration:none;display:inline-flex;align-items:center}
 .hp a.x{text-align:center;text-decoration:none;box-sizing:border-box;margin:14px 0 6px}
 .mb select[data-parent]{margin-top:6px;max-width:100%}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -173,7 +182,7 @@ main h2 span{font:500 14px "DM Sans",sans-serif;color:var(--mute);margin:0}
   .tbi{gap:12px}
   .sb{position:static}
   main h2{top:0}
-  .bn{display:grid;grid-template-columns:repeat(3,1fr);position:fixed;left:0;right:0;bottom:0;height:calc(68px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);background:#fff;border-top:1px solid #D7E2F7;z-index:30}
+  .bn{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;position:fixed;left:0;right:0;bottom:0;height:calc(68px + env(safe-area-inset-bottom,0px));padding-bottom:env(safe-area-inset-bottom,0px);background:#fff;border-top:1px solid #D7E2F7;z-index:30}
   .bn button{border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:600 11px "DM Sans",sans-serif;color:var(--mute);cursor:pointer;min-height:44px}
   .bn [aria-current=page]{color:var(--accent)}
   main{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
@@ -191,7 +200,7 @@ main h2 span{font:500 14px "DM Sans",sans-serif;color:var(--mute);margin:0}
 <body>
 <header class="tb"><div class="wrap tbi">
 <a class="brand" href="./"><img class="logo" src="logo-lagny.png" alt="Canoë Kayak Lagny" width="46" height="46"><div class="ttl"><h1>Calendrier Slalom</h1><small>Source FFCK, édité le 27/11/2026</small></div></a>
-<nav class="tabs" id="secs" aria-label="Sections"><button data-sec="cal" aria-current="page">Calendrier</button><button data-sec="mine" aria-current="false">Mes compétitions</button></nav>
+<nav class="tabs" id="secs" aria-label="Sections"><button data-sec="cal" aria-current="page">Calendrier</button><button data-sec="mine" aria-current="false">Mes compétitions</button><button data-sec="suivi" id="tab-suivi" aria-current="false" hidden>Suivi du club</button></nav>
 <div class="tbr"><button class="ib" id="srch-b" aria-label="Rechercher" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button><button class="ib" id="help-btn" aria-label="Comment ça marche" aria-haspopup="dialog">?</button><div id="acct"></div></div>
 </div>
 <div class="wrap sr" id="sr" hidden><input type="search" id="q" placeholder="Rechercher un lieu, un club…" aria-label="Recherche"></div></header>
@@ -207,6 +216,7 @@ main h2 span{font:500 14px "DM Sans",sans-serif;color:var(--mute);margin:0}
 <nav class="bn" id="bn" aria-label="Sections">
 <button data-sec="cal" aria-current="page"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>Calendrier</button>
 <button data-sec="mine" aria-current="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>Mes courses</button>
+<button data-sec="suivi" id="bn-suivi" aria-current="false" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 5a3.5 3.5 0 010 7M18 14c2 .7 3 2.6 3 6"/></svg>Suivi</button>
 <button id="more-b" aria-haspopup="dialog"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg>Plus</button>
 </nav>
 
@@ -253,6 +263,7 @@ main h2 span{font:500 14px "DM Sans",sans-serif;color:var(--mute);margin:0}
 <h3>Pour l'entraîneur</h3>
 <ul>
 <li><b>Ta réponse</b> : dans la fiche, réponds « Je viens », « Je ne sais pas encore » ou « Je ne viens pas » en tant qu'<b>accompagnateur</b>, seulement quand les réponses sont ouvertes pour la compétition. Aucune embarcation ni aucun niveau à choisir.</li>
+<li><b>Suivi du club</b> : l'onglet « Suivi du club » (ou « Suivi » sur téléphone) met en avant la prochaine compétition : statut des réponses, nombre de « Je viens », puis la liste des inscrits une personne par ligne (adhérents, enfants et coach distingués), ceux qui ne savent pas encore et ceux qui n'ont pas répondu. Passe à la compétition suivante avec les flèches ou la liste. Le tableau se met à jour tout seul toutes les 30 secondes.</li>
 <li><b>Les juges</b> : en bas de la liste « Personnes présentes », saisis un prénom et un nom puis « Ajouter un juge ». Ils n'ont pas besoin de compte. Le bouton « Retirer » les enlève.</li>
 <li><b>Personnes présentes</b> : la fiche liste les compétiteurs (avec leur embarcation), les accompagnateurs et les juges, et donne le total.</li>
 </ul>
@@ -400,7 +411,7 @@ E.forEach(x=>x.h=norm(x.n+" "+x.l+" "+x.o));
 const mois=d=>new Date(d+"T12:00").toLocaleDateString("fr-FR",{month:"long",year:"numeric"});
 const fm=(d,o)=>new Date(d+"T12:00").toLocaleDateString("fr-FR",o);
 const today=new Date().toISOString().slice(0,10);
-const st={k:new Set(),q:"",m:"",past:false,v:"l",cm:"",sel:"",mine:false,sec:"cal",who:""};
+const st={k:new Set(),q:"",m:"",past:false,v:"l",cm:"",sel:"",mine:false,sec:"cal",who:"",sv:0};
 const pad=n=>String(n).padStart(2,"0");
 let minM=E[0].s.slice(0,7),maxM=E[E.length-1].e.slice(0,7);
 const lo=()=>st.past||minM>today.slice(0,7)?minM:today.slice(0,7);
@@ -444,6 +455,39 @@ const dparts=x=>{const a=new Date(x.s+"T12:00"),b=new Date(x.e+"T12:00"),mo=d=>d
 const card=(x,nx)=>{const[n,m]=dparts(x);
   return`<article tabindex="0" data-id="${x.id||""}" data-r="${(myR(x.id)||{}).status||""}"${hov(x)} class="k${x.e<today?" past":""}${nx?" next":""}" style="--col:${L[x.k][1]}"><div class="d"><b>${n}</b><i>${m}</i></div><div class="kb"><span class="tag" data-l="${x.k}">${TL[x.k]}</span>${nx?'<span class="nx">Prochaine</span>':""}<h3>${esc(x.l)}</h3><p>${esc(x.n)}</p><p>${esc(x.o)}</p><div class="stl">${pastille(x)}</div></div></article>`};
 const wlabel=g=>{const s0=g.reduce((a,x)=>x.s<a?x.s:a,g[0].s),e0=g.reduce((a,x)=>x.e>a?x.e:a,g[0].e);return dparts({s:s0,e:e0}).join(" ")};
+function suiviView(){
+  const up=E.filter(x=>x.e>=today).sort((a,b)=>a.s.localeCompare(b.s)||a.e.localeCompare(b.e));
+  if(!up.length)return'<p class="empty">Aucune compétition à venir.</p>';
+  let x=up.find(z=>z.id===st.sv);if(!x){x=up[0];st.sv=x.id}
+  const c=CL[x.id]||{},er=effReg(c),rs=RS[x.id]||[],cp=CP[x.id]||[],jg=JG[x.id]||[],i=up.indexOf(x);
+  const yes=rs.filter(r=>r.status=="yes"),maybe=rs.filter(r=>r.status=="maybe"),no=rs.filter(r=>r.status=="no"),accY=cp.filter(r=>r.status=="yes"),accM=cp.filter(r=>r.status=="maybe");
+  const last=id=>(PF[id]||{}).last_name||"",srt=(a,b)=>last(a.member_id).localeCompare(last(b.member_id));
+  const badge=id=>{const p=PF[id]||{},g=p.guardian_id&&PF[p.guardian_id];return p.role=="coach"?'<span class="cl">Coach</span>':g?`<span class="cl">Enfant · ${esc(g.first_name)}</span>`:'<span class="cl">Adhérent</span>'};
+  const nmP=id=>PF[id]?esc(PF[id].first_name+" "+PF[id].last_name):"Un membre";
+  const row=(r,extra)=>`<div class="sv-r"><span class="sv-n">${nmP(r.member_id)}</span>${badge(r.member_id)}${extra||""}</div>`;
+  const none='<p class="mu">Personne pour l\'instant.</p>';
+  const silent=er=="open"&&CL[x.id]?Object.values(PF).filter(p=>p.active&&["member","admin"].includes(p.role)&&!rs.some(r=>r.member_id==p.id)&&eligible(x,c,p)).sort((a,b)=>a.last_name.localeCompare(b.last_name)):[];
+  const plan={yes:"Oui",no:"Non",tbd:"À confirmer"}[c.club_plan||"tbd"],pl=(n,w)=>n+" "+w+(n>1?"s":"");
+  const ffck=c.ffck_url&&/^https:\/\//i.test(c.ffck_url)?`<a class="chip" href="${esc(c.ffck_url)}" target="_blank" rel="noopener noreferrer">Inscription FFCK ↗</a>`:"";
+  const nxt=up.slice(i+1,i+6).map(z=>{const cz=CL[z.id]||{},ez=effReg(cz),n=(RS[z.id]||[]).filter(r=>r.status=="yes").length;
+    return`<button class="sv-nx" data-sv="${z.id}"><span><b>${esc(dl(z))}</b> · ${esc(z.l)}</span><span class="mu">${REG[ez]} · ${n} Je viens</span></button>`}).join("");
+  return`<div class="sv"><div class="row sv-nav"><button class="chip" data-svnav="-1"${i==0?" disabled":""}>‹ Précédente</button>
+<select id="sv-sel" aria-label="Compétition">${up.map(z=>`<option value="${z.id}"${z.id===x.id?" selected":""}>${esc(dl(z)+" · "+z.l)}${(CL[z.id]||{}).club_plan=="yes"?" ★":""}</option>`).join("")}</select>
+<button class="chip" data-svnav="1"${i==up.length-1?" disabled":""}>Suivante ›</button></div>
+<div class="card2"><div><span class="tag" data-l="${x.k}" style="--col:${L[x.k][1]}">${TL[x.k]}</span>${i==0?'<span class="nx">Prochaine</span>':""}</div>
+<div class="sv-h">${esc(x.l)}</div><p class="mu">${esc(dl(x))} · ${esc(x.n)}</p>
+<div class="stl"><span class="cl sv-s ${er}">Réponses : ${REG[er]}</span><span class="cl">CK Lagny : ${plan}</span>${er=="open"&&c.closes_at?`<span class="cl">Fermeture ${fmtDT(c.closes_at)}</span>`:er=="pending"&&c.opens_at?`<span class="cl">Ouverture ${fmtDT(c.opens_at)}</span>`:""}</div>
+<div class="sv-big"><b>${yes.length}</b><span>Je viens</span></div>
+<p class="mu">${pl(accY.length,"accompagnateur")} · ${pl(jg.length,"juge")} · ${maybe.length+accM.length} ne sait pas encore · ${no.length} ne vient pas${er=="open"?" · "+silent.length+" sans réponse":""}</p>
+<div class="row"><button class="chip" data-svopen="${x.id}">Ouvrir la fiche</button>${ffck}</div></div>
+<h3>Compétiteurs qui viennent (${yes.length})</h3>${yes.length?[...yes].sort(srt).map(r=>row(r,r.boats&&r.boats.length?`<span class="cl my yes">${r.boats.join(" + ")}</span>`:"")).join(""):none}
+<h3>Accompagnateurs (${accY.length})</h3>${accY.length?[...accY].sort(srt).map(r=>row(r)).join(""):none}
+<h3>Juges (${jg.length})</h3>${jg.length?jg.map(j=>`<div class="sv-r"><span class="sv-n">${esc(j.first_name)} ${esc(j.last_name)}</span><span class="cl">Juge</span></div>`).join(""):none}
+<h3>Je ne sais pas encore (${maybe.length+accM.length})</h3>${maybe.length+accM.length?[...maybe,...accM].sort(srt).map(r=>row(r)).join(""):none}
+${er=="open"?`<h3>Sans réponse (${silent.length})</h3>${silent.length?'<div class="stl">'+silent.map(p=>`<span class="cl">${esc(p.first_name+" "+p.last_name)}</span>`).join("")+"</div>":'<p class="mu">Tout le monde a répondu.</p>'}`:""}
+${nxt?`<h3>Les compétitions suivantes</h3>${nxt}`:""}</div>`;
+}
+
 function mineView(){
   if(!me)return'<div class="empty"><p>Connecte-toi pour retrouver tes compétitions.</p><button class="chip" data-go="in">Se connecter</button></div>';
   const up=E.filter(x=>x.e>=today),coach=me.role=="coach",ac=actors(),multi=ac.length>1;let html="";
@@ -499,6 +543,8 @@ function render(){
   if(!me)st.mine=false;
   if(st.cm<lo())st.cm=lo();
   $("mine-w").style.display=me?"flex":"none";$("mine").checked=st.mine;
+  const staff=!!me&&(me.role=="coach"||me.role=="admin");
+  $("tab-suivi").hidden=!staff;$("bn-suivi").hidden=!staff;if(!staff&&st.sec=="suivi")st.sec="cal";
   const sec=st.sec=="cal";
   document.querySelectorAll("[data-sec]").forEach(b=>b.setAttribute("aria-current",b.dataset.sec==st.sec?"page":"false"));
   const q=norm(st.q.trim()),cal=st.v!="l";
@@ -508,7 +554,7 @@ function render(){
   $("sb").hidden=!sec;$("m-w").style.display=cal?"none":"";$("nav").style.display=cal?"":"none";
   if(st.q)$("sr").hidden=false;
   const y=st.cm.slice(0,4);let html="",n=0,dh="";
-  if(!sec){html=mineView()}
+  if(!sec){html=st.sec=="suivi"?suiviView():mineView()}
   else if(st.v=="l"){
     const nextId=res.find(x=>x.e>=today);let cur="";
     const wk=x=>{const t=new Date(x.s+"T12:00");t.setDate(t.getDate()-(t.getDay()+6)%7);return t.toISOString().slice(0,10)};
@@ -728,6 +774,7 @@ $("notif-l").addEventListener("click",async e=>{const p=e.target.closest("[data-
   $("notif").close();await loadData();openFiche(+p.dataset.c)});
 $("notif-all").onclick=async()=>{await sb.from("notifications").update({read:true}).eq("read",false);await loadData();ntList()};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadData()});
+setInterval(()=>{if(me&&st.sec=="suivi"&&!document.hidden)loadData()},30000);   // le tableau de bord se met à jour tout seul
 const REG={pending:"en attente",open:"ouvertes",closed:"fermées"};
 const effReg=c=>{if(!c)return"pending";const n=Date.now();if(c.registration=="closed")return"closed";if(c.closes_at&&n>=Date.parse(c.closes_at))return"closed";if(c.registration=="pending"&&c.opens_at&&n>=Date.parse(c.opens_at))return"open";return c.registration};
 const fmtDT=iso=>iso?new Date(iso).toLocaleString("fr-FR",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"";
@@ -968,6 +1015,11 @@ if(sb){
     catch(err){$("cf-s").textContent="Erreur : "+err.message}};
   $("fiche-c").addEventListener("input",e=>{if(e.target.id=="fa-o"||e.target.id=="fa-c"){const a=$("fa-auto");if(a)a.checked=false}});
 }
+$("list").addEventListener("click",e=>{
+  const o=e.target.closest("[data-svopen]");if(o){openFiche(+o.dataset.svopen);return}
+  const v=e.target.closest("[data-sv]");if(v){st.sv=+v.dataset.sv;render();window.scrollTo({top:0});return}
+  const n=e.target.closest("[data-svnav]");if(n){const up=E.filter(x=>x.e>=today).sort((a,b)=>a.s.localeCompare(b.s)||a.e.localeCompare(b.e)),i=up.findIndex(z=>z.id===st.sv)+(+n.dataset.svnav);if(up[i]){st.sv=up[i].id;render()}}});
+$("list").addEventListener("change",e=>{if(e.target.id=="sv-sel"){st.sv=+e.target.value;render()}});
 const setSec=v=>{st.sec=v;st.sel="";render();window.scrollTo({top:0})};
 $("secs").onclick=e=>{const b=e.target.closest("[data-sec]");if(b)setSec(b.dataset.sec)};
 $("bn").onclick=e=>{const b=e.target.closest("[data-sec]");if(b)setSec(b.dataset.sec);else if(e.target.closest("#more-b"))$("menu").showModal()};
