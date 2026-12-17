@@ -104,6 +104,8 @@ dialog::backdrop{background:rgba(7,18,63,.55)}
 .nt-b{display:block;width:100%;text-align:left;border:0;background:none;font:inherit;cursor:pointer;padding:0;color:inherit}
 .nt small{display:block;color:var(--mute);font-weight:400;font-size:12px;margin-top:2px}
 .who{margin:6px 0 10px}
+.rd{width:22px;height:22px;accent-color:var(--accent);flex:none;margin:0}
+.swr small{color:var(--mute);font-weight:400}
 .sv-nav{margin:14px 0 10px;flex-wrap:nowrap}.sv-nav select{flex:1;min-width:0}
 .card2{background:#fff;border-radius:24px;padding:24px;margin-bottom:12px}
 .sv-h{font:800 32px/1.1 "Bricolage Grotesque",sans-serif;margin:8px 0 2px}
@@ -257,12 +259,14 @@ main h2 span{font:500 14px "DM Sans",sans-serif;color:var(--mute);margin:0}
 <li><b>Ton calendrier</b> : ta prochaine compétition confirmée s'affiche en haut de la liste. Un trait plein marque « Je viens », un trait clair « Je ne sais pas encore », et une carte barrée « Je ne viens pas ». Le filtre « Mes réponses seulement » ne garde que tes compétitions, et l'onglet <b>Mes compétitions</b> regroupe ce qu'il te reste à répondre et tes réponses.</li>
 <li><b>Notifications</b> : dans le menu de ton compte, juste au-dessus de « Déconnexion ». Tu es prévenu d'une nouvelle compétition, de l'ouverture des inscriptions, d'une modification ou d'une nouvelle information. Clique sur une notification pour ouvrir la compétition, ou sur « Marquer comme lue ».</li>
 <li><b>Inscription officielle</b> : quand la fiche a un lien, le bouton « Inscription officielle FFCK » ouvre la page de la compétition sur le centre d'inscription de la fédération. L'inscription officielle se fait là-bas, pas sur ce site.</li>
+<li><b>Mes préférences</b> : dans le menu de ton compte, choisis comment recevoir les récapitulatifs, confirmations et rappels : par e-mail, par notification sur le site, ou les deux. Indique ton adresse e-mail si tu veux les mails ; sans adresse, tu reçois la notification à la place.</li>
 <li><b>Mes profils</b> : pour répondre à la place d'une autre personne (par exemple ton enfant), demande à l'administrateur de créer son profil et de le rattacher à ton compte. Dans la fiche d'une compétition, choisis ensuite « Moi » ou son prénom avant de répondre. Chaque personne a sa propre réponse. L'administrateur règle ses embarcations et ses niveaux. Le menu « Mes profils » apparaît dès qu'un profil est rattaché.</li>
 </ul>
 <div id="help-coach" hidden>
 <h3>Pour l'entraîneur</h3>
 <ul>
 <li><b>Ta réponse</b> : dans la fiche, réponds « Je viens », « Je ne sais pas encore » ou « Je ne viens pas » en tant qu'<b>accompagnateur</b>, seulement quand les réponses sont ouvertes pour la compétition. Aucune embarcation ni aucun niveau à choisir.</li>
+<li><b>Rappel avant fermeture</b> : pour les compétitions où CK Lagny envisage d'aller (« Oui »), tu reçois automatiquement un rappel quelques jours avant la fermeture des réponses, avec le nombre de « Je viens », la liste des inscrits, les indécis et un lien direct. Aucun rappel pour « Non » ni « À confirmer ».</li>
 <li><b>Suivi du club</b> : l'onglet « Suivi du club » (ou « Suivi » sur téléphone) met en avant la prochaine compétition : statut des réponses, nombre de « Je viens », puis la liste des inscrits une personne par ligne (adhérents, enfants et coach distingués), ceux qui ne savent pas encore et ceux qui n'ont pas répondu. Passe à la compétition suivante avec les flèches ou la liste. Le tableau se met à jour tout seul toutes les 30 secondes.</li>
 <li><b>Les juges</b> : en bas de la liste « Personnes présentes », saisis un prénom et un nom puis « Ajouter un juge ». Ils n'ont pas besoin de compte. Le bouton « Retirer » les enlève.</li>
 <li><b>Personnes présentes</b> : la fiche liste les compétiteurs (avec leur embarcation), les accompagnateurs et les juges, et donne le total.</li>
@@ -275,6 +279,7 @@ main h2 span{font:500 14px "DM Sans",sans-serif;color:var(--mute);margin:0}
 <li><b>Membres</b> : ajoute un compte (prénom, nom, code de 6 caractères minimum, rôle Adhérent ou Entraîneur) ou un profil Enfant, que tu rattaches à son parent : l'enfant ne se connecte pas, son parent répond pour lui, coche ses embarcations (K1, C1) avec les niveaux autorisés dans chacune (ex. K1 : N2 et R, C1 : N3 et R), change son code, désactive ou supprime son compte.</li>
 <li><b>Nouvelle compétition</b> : crée une compétition. Pour modifier ou supprimer une compétition, ouvre sa fiche et descends en bas.</li>
 <li><b>Fiche</b> : indique si CK Lagny envisage d'y participer (Oui, Non, À confirmer), le statut des réponses (En attente, Ouverte, Fermée) avec leurs dates d'ouverture et de fermeture (appliquées automatiquement, même si personne n'ouvre le site), le lien d'inscription FFCK, puis les infos, liens et la liste de départ.</li>
+<li><b>Communication à tous</b> : un message important envoyé à tout le monde, par e-mail et notification quelles que soient les préférences, avec un aperçu du nombre de destinataires et une confirmation avant l'envoi. Un message identique ne part pas deux fois sans ta confirmation.</li>
 <li><b>Réglages automatiques</b> : les règles par défaut (ouverture, fermeture, marge avant la clôture FFCK) et le bouton « Lire la FFCK maintenant ». Le site lit aussi le centre d'inscription FFCK chaque matin pour remplir les liens et les dates de clôture.</li>
 <li><b>Récap</b> : quand les inscriptions d'une compétition sont « Fermées », le bouton « Envoyer le récap et prévenir les participants » envoie le récap, la liste à inscrire à l'entraîneur et une confirmation à chaque compétiteur. Renseigne d'abord les adresses e-mail dans « Membres ».</li>
 <li><b>Activité des membres</b> : elle signale les réponses et les demandes. Dans la fiche, accepte ou refuse les demandes, déverrouille une réponse, ou autorise exceptionnellement un membre.</li>
@@ -297,6 +302,28 @@ main h2 span{font:500 14px "DM Sans",sans-serif;color:var(--mute);margin:0}
 <div id="pf-l"></div>
 <button class="x" type="button" data-close>Fermer</button>
 </div></dialog>
+<dialog id="prefs" aria-labelledby="pr-t"><form id="pr-f" class="hp">
+<h2 id="pr-t">Mes préférences de communication</h2>
+<p>Choisis comment recevoir les récapitulatifs, confirmations et rappels qui te concernent.</p>
+<label class="swr"><span><b>E-mail</b><br><small>Un e-mail à chaque information</small></span><input type="radio" name="pref" value="email" class="rd"></label>
+<label class="swr"><span><b>Notification sur le site</b><br><small>Dans « Notifications », avec un badge</small></span><input type="radio" name="pref" value="site" class="rd"></label>
+<label class="swr"><span><b>Les deux</b><br><small>Un e-mail et une notification</small></span><input type="radio" name="pref" value="both" class="rd"></label>
+<label class="f" for="pr-e" style="margin-top:14px;display:block">Mon adresse e-mail</label><input id="pr-e" type="email" autocomplete="email" placeholder="prenom.nom@exemple.fr">
+<p class="mu">Elle sert uniquement à t'envoyer ces messages. Sans adresse, tu reçois la notification à la place.</p>
+<div class="er" id="pr-er" role="alert"></div>
+<button class="x" type="submit">Enregistrer</button><button class="link" type="button" data-close style="margin-top:8px">Fermer</button>
+</form></dialog>
+<dialog id="bc" aria-labelledby="bc-t"><form id="bc-f" class="hp">
+<h2 id="bc-t">Communication à tous</h2>
+<p>Un message important envoyé à tous les adhérents, à l'entraîneur et aux administrateurs, <b>par e-mail et par notification, quelles que soient leurs préférences</b>. À réserver aux informations vraiment importantes : une confirmation te sera demandée avant l'envoi.</p>
+<label class="f" for="bc-s">Objet</label><input id="bc-s" type="text" maxlength="120" required>
+<label class="f" for="bc-m">Message</label><textarea id="bc-m" rows="6" maxlength="2000" required></textarea>
+<label class="f" for="bc-c">Compétition concernée (facultatif, ajoute un lien direct)</label><select id="bc-c"></select>
+<div class="er" id="bc-e" role="alert"></div>
+<button class="x" type="submit">Vérifier et envoyer</button>
+<h3>Derniers envois</h3><div id="bc-l" class="mu"></div>
+<button class="link" type="button" data-close>Fermer</button>
+</form></dialog>
 <dialog id="cfg" aria-labelledby="cf-t"><div class="hp">
 <h2 id="cf-t">Réglages automatiques</h2>
 <p>Ces règles s'appliquent aux nouvelles compétitions. Quand la FFCK donne une date de clôture, elle passe avant.</p>
@@ -309,7 +336,7 @@ main h2 span{font:500 14px "DM Sans",sans-serif;color:var(--mute);margin:0}
 <button class="x" type="submit">Enregistrer</button>
 </form>
 <h3>Actions</h3>
-<div class="row"><button class="chip" type="button" id="cf-apply">Appliquer ces règles aux compétitions sans dates</button><button class="chip" type="button" id="cf-sync">Lire la FFCK maintenant</button></div>
+<div class="row"><button class="chip" type="button" id="cf-apply">Appliquer ces règles aux compétitions sans dates</button><button class="chip" type="button" id="cf-sync">Lire la FFCK maintenant</button><button class="chip" type="button" id="cf-rem">Envoyer les rappels dus maintenant</button></div>
 <p class="mu" id="cf-s"></p>
 <button class="link" type="button" data-close>Fermer</button>
 </div></dialog>
@@ -443,6 +470,7 @@ function hashLoad(){
   st.q=p.get("q")||"";st.m=p.get("m")||"";st.past=p.get("p")=="1";
   st.v=["l","m","y"].includes(p.get("v"))?p.get("v"):"l";
   if(/^\d{4}-\d{2}$/.test(p.get("d")||""))st.cm=clampM(p.get("d"));
+  const pc=p.get("c");if(/^\d+$/.test(pc||""))pendingC=+pc;
   $("q").value=st.q;$("m").value=st.m;$("fut").checked=st.past;
 }
 const dl=x=>{const a=new Date(x.s+"T12:00"),b=new Date(x.e+"T12:00"),mo=d=>d.toLocaleDateString("fr-FR",{month:"short"});
@@ -605,7 +633,7 @@ $("m").onchange=e=>{st.m=e.target.value;render()};
 $("fut").onchange=e=>{st.past=e.target.checked;buildFilters();render()};
 $("rst").onclick=()=>{st.k.clear();st.q="";st.m="";st.past=false;buildFilters();$("q").value="";$("m").value="";$("fut").checked=false;st.mine=false;render()};
 $("mine").onchange=e=>{st.mine=e.target.checked;render()};
-let CL={},RS={},PF={},RQ=[],CQ=[],EX=[],NT=[],CP={},JG={},UN=[];
+let CL={},RS={},PF={},RQ=[],CQ=[],EX=[],NT=[],CP={},JG={},UN=[],LG=[];
 const ST={yes:"Je viens",maybe:"Je ne sais pas encore",no:"Je ne viens pas"};
 const CST={yes:"Accompagnateur",maybe:"Hésite",no:"Ne vient pas"};
 const myR=id=>me&&me.role=="coach"?(CP[id]||[]).find(r=>r.member_id==me.id):(RS[id]||[]).find(r=>me&&r.member_id==me.id);
@@ -630,20 +658,22 @@ async function loadData(){
   if(error||!data||!data.length)return;
   E=data.map(c=>({id:c.id,s:c.start_date,e:c.end_date,n:c.name,l:c.place,o:c.organizer||"",k:c.level,cat:c.categories||[],h:norm(c.name+" "+c.place+" "+(c.organizer||""))}));
   E.sort((a,b)=>a.s.localeCompare(b.s)||a.e.localeCompare(b.e));
-  CL={};RS={};PF={};RQ=[];CQ=[];EX=[];NT=[];CP={};JG={};UN=[];
+  CL={};RS={};PF={};RQ=[];CQ=[];EX=[];NT=[];CP={};JG={};UN=[];LG=[];
   if(me){
     const q=t=>sb.from(t).select("*");
-    const[a,b,c,d,f,g,k,l,h,un]=await Promise.all([q("competition_club"),q("responses"),q("profiles"),q("registration_requests"),q("change_requests"),q("exceptions"),q("companions"),q("judges"),
-      me.role=="admin"?sb.from("notifications").select("*").order("created_at",{ascending:false}).limit(100):Promise.resolve({data:[]}),sb.from("user_notifications").select("*").order("created_at",{ascending:false}).limit(50)]);
+    const[a,b,c,d,f,g,k,l,h,un,lg]=await Promise.all([q("competition_club"),q("responses"),q("profiles"),q("registration_requests"),q("change_requests"),q("exceptions"),q("companions"),q("judges"),
+      me.role=="admin"?sb.from("notifications").select("*").order("created_at",{ascending:false}).limit(100):Promise.resolve({data:[]}),sb.from("user_notifications").select("*").order("created_at",{ascending:false}).limit(50),
+      me.role=="admin"?sb.from("recap_log").select("*").order("sent_at",{ascending:false}).limit(100):Promise.resolve({data:[]})]);
     (a.data||[]).forEach(r=>CL[r.competition_id]=r);
     (b.data||[]).forEach(r=>(RS[r.competition_id]=RS[r.competition_id]||[]).push(r));
     (c.data||[]).forEach(r=>PF[r.id]=r);
-    RQ=d.data||[];CQ=f.data||[];EX=g.data||[];NT=h.data||[];UN=un.data||[];
+    RQ=d.data||[];CQ=f.data||[];EX=g.data||[];NT=h.data||[];UN=un.data||[];LG=lg.data||[];
     (k.data||[]).forEach(r=>(CP[r.competition_id]=CP[r.competition_id]||[]).push(r));
     (l.data||[]).forEach(r=>(JG[r.competition_id]=JG[r.competition_id]||[]).push(r));
   }
   minM=E.reduce((a,x)=>x.s<a?x.s:a,E[0].s).slice(0,7);maxM=E.reduce((a,x)=>x.e>a?x.e:a,E[0].e).slice(0,7);
   buildFilters();drawAcct();render();
+  if(pendingC&&E.some(z=>z.id===pendingC)){const pid=pendingC;pendingC=null;openFiche(pid)}   // lien direct reçu par e-mail ou notification
 }
 const LVN={N1:"N1 · Coupe de France N1",N2:"N2 · Coupe de France N2",N3:"N3 · Coupe de France N3",R:"Régional",C:"Championnats",O:"Open"};
 const compForm=x=>{const c=x||{n:"",s:"",e:"",l:"",o:"",k:"R",cat:["C1","K1"]};
@@ -706,9 +736,12 @@ function listHtml(x){
   return"<h3>Autres réponses des membres</h3>"+["maybe","no"].map(s=>{const n=g(s).length+gc(s).length;
     return`<p><b>${ST[s]}</b> (${n})${n?" : ":""}`+[...g(s).map(r=>nm(r.member_id)+(adm&&r.locked?` <button class="link" data-act="unl" data-id="${x.id}" data-m="${r.member_id}">Déverrouiller</button>`:"")),...gc(s).map(r=>nm(r.member_id)+' <span class="cl">Accompagnateur</span>')].join(", ")+"</p>"}).join("");
 }
-const recapHtml=(x,c)=>"<h3>Récap et e-mails</h3>"+(effReg(c)=="closed"
-  ?`<p>Envoie le récap, la liste à l'entraîneur et une confirmation à chaque compétiteur qui vient.</p><button class="chip" data-act="recap" data-id="${x.id}">Envoyer le récap et prévenir les participants</button>`
-  :"<p>Le récap peut être envoyé une fois les réponses fermées (statut « Fermée »).</p>");
+const lastLog=(id,kind)=>LG.find(l=>l.competition_id==id&&l.kind==kind);
+const recapHtml=(x,c)=>{const r=lastLog(x.id,"recap"),m=lastLog(x.id,"reminder");
+  return"<h3>Récap et communications</h3>"+(effReg(c)=="closed"
+    ?`<p>Envoie le récap, la liste à l'entraîneur et une confirmation à chaque compétiteur qui vient, chacun selon sa préférence (e-mail, notification ou les deux).</p><button class="chip" data-act="recap" data-id="${x.id}">Envoyer le récap et prévenir les participants</button>`
+    :"<p>Le récap peut être envoyé une fois les réponses fermées (statut « Fermée »).</p>")
+    +`<p class="mu">${r?"Récap envoyé le "+fmtDT(r.sent_at)+".":"Récap pas encore envoyé."}${c.club_plan=="yes"?(m?" Rappel de fermeture envoyé à l'entraîneur le "+fmtDT(m.sent_at)+".":" Rappel de fermeture à l'entraîneur : pas encore envoyé."):" Pas de rappel de fermeture (le club n'a pas dit « Oui »)."}</p>`};
 function admExtra(x){
   let h="";const rq=RQ.filter(q=>q.competition_id==x.id&&q.status=="pending"),cq=CQ.filter(q=>q.competition_id==x.id&&q.status=="pending");
   if(rq.length||cq.length){h+="<h3>Demandes à traiter</h3>";
@@ -745,16 +778,17 @@ $("fiche-c").addEventListener("click",async e=>{
       else if(a=="cq-no")r=await T("change_requests",{status:"refused"}).eq("id",q);
       else if(a=="recap"){
         const pv=await api("recap",{competition_id:id,dry_run:true},"/api/send-recap");
-        if(!pv.smtp_ok){alert("L'envoi d'e-mails n'est pas encore configuré : ajoute SMTP_USER et SMTP_PASS dans Vercel, puis redéploie.");return}
-        const msg="Envoi pour « "+pv.competition+" » :\n• 1 récap à : "+(pv.recap_to.join(", ")||"personne (aucune adresse)")
-          +"\n• Liste à inscrire ("+pv.to_register+" personne"+(pv.to_register>1?"s":"")+") à l'entraîneur : "+(pv.coach_to.join(", ")||"aucune adresse")
-          +"\n• "+pv.participants.length+" confirmation(s) aux compétiteurs : "+(pv.participants.join(", ")||"aucun")
-          +(pv.missing.length?"\n\nSans adresse e-mail (aucun mail pour eux) : "+pv.missing.join(", "):"")
+        const fj=l=>l.map(j=>j.name+" ("+[j.email?"e-mail":"",j.site?"notification":""].filter(Boolean).join(" + ")+")").join(", ")||"personne";
+        const msg="Envoi pour « "+pv.competition+" » :\n• Récap : "+fj(pv.recap)
+          +"\n• Liste à inscrire ("+pv.to_register+" personne"+(pv.to_register>1?"s":"")+") : "+fj(pv.coach)
+          +"\n• Confirmations aux compétiteurs ("+pv.participants.length+") : "+fj(pv.participants)
+          +(pv.noEmail.length?"\n\nSans adresse e-mail (notification seulement) : "+pv.noEmail.join(", "):"")
+          +(!pv.smtp_ok?"\n\n⚠ L'envoi d'e-mails n'est pas configuré : seules les notifications partiront.":"")
           +(pv.last_sent?"\n\n⚠ Un envoi a déjà eu lieu le "+new Date(pv.last_sent).toLocaleString("fr-FR")+".":"")+"\n\nConfirmer l'envoi ?";
         if(!confirm(msg))return;
         const rs=await api("recap",{competition_id:id,force:!!pv.last_sent},"/api/send-recap");
-        alert("E-mails envoyés : "+rs.sent+"."+(rs.failed.length?"\nÉchecs : "+rs.failed.map(f=>f.to+" ("+f.error+")").join(", "):""));
-        return}
+        alert("Envoyé : "+rs.sent.email+" e-mail(s) et "+rs.sent.site+" notification(s)."+(rs.failed.length?"\nÉchecs : "+rs.failed.map(f=>f.to+" ("+f.error+")").join(", "):""));
+        await loadData();openFiche(id);return}
       else if(a=="c-del"){if(!confirm("Supprimer définitivement cette compétition, ses réponses et ses demandes ?"))return;
         r=await sb.from("competitions").delete().eq("id",id);if(r.error)throw r.error;await loadData();$("fiche").close();return}
       else if(a=="ex-add")r=await sb.from("exceptions").insert({competition_id:id,member_id:$("ex-m").value,granted_by:me.id});
@@ -855,8 +889,9 @@ function drawAcct(){
   const an=NT.filter(n=>!n.read).length,uu=UN.filter(n=>!n.read).length,adm=me&&me.role=="admin",R={admin:"Administrateur",coach:"Entraîneur",member:"Adhérent"},bd=n=>n?` <span class="bdg">${n}</span>`:"";
   $("acct").innerHTML=me?`<button class="me" id="acct-b" aria-haspopup="dialog">${esc(me.first_name)}${bd((adm?an:0)+uu)}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`:'<button class="chip" id="in">Se connecter</button>';
   $("menu-l").innerHTML=(me?`<div class="mh0"><b>${esc(me.first_name)} ${esc(me.last_name)}</b><small>${R[me.role]||""}</small></div>`:'<div class="mh0"><b>Invité</b><small>Calendrier public uniquement</small></div>')
-    +(adm?`<button id="adm">Membres</button><button id="nc">Nouvelle compétition</button><button id="nt">Activité des membres${bd(an)}</button><button id="cfg-b">Réglages automatiques</button>`:"")
+    +(adm?`<button id="adm">Membres</button><button id="nc">Nouvelle compétition</button><button id="nt">Activité des membres${bd(an)}</button><button id="cfg-b">Réglages automatiques</button><button id="bc-b">Communication à tous</button>`:"")
     +(me&&me.role!="coach"&&actors().length>1?'<button id="pf">Mes profils</button>':"")
+    +(me?'<button id="prf-b">Mes préférences</button>':"")
     +'<button id="mn-help">Comment ça marche</button>'
     +(me?`<button id="un">Notifications${bd(uu)}</button><button id="out" class="dg">Déconnexion</button>`:'<button id="in2">Se connecter</button>');
 }
@@ -899,6 +934,8 @@ if(sb){
     else if(id=="nc"){$("fiche-c").innerHTML=compForm(null)+'<button class="x" type="button" data-close>Fermer</button>';$("fiche").showModal()}
     else if(id=="nt"){ntList();$("notif").showModal()}
     else if(id=="cfg-b")openCfg()
+    else if(id=="bc-b")openBc()
+    else if(id=="prf-b")openPrefs()
     else if(id=="mn-help")$("help-btn").click()
     else if(id=="pf"){profList();$("profs").showModal()}
     else if(id=="un"){$("unotif").showModal();unList();loadData().then(unList)}};
@@ -951,7 +988,7 @@ if(sb){
 }else drawAcct();
 $("help-btn").onclick=()=>{$("help-adm").hidden=!(me&&me.role=="admin");$("help-coach").hidden=!(me&&(me.role=="coach"||me.role=="admin"));$("help").showModal()};
 document.querySelectorAll("dialog").forEach(d=>d.onclick=e=>{if(e.target===d||e.target.closest("[data-close]"))d.close()});
-let NAMES=null,picked=null,nlOpen=false;
+let NAMES=null,picked=null,nlOpen=false,pendingC=null;
 async function showLogin(){
   $("login").showModal();$("lf-e").textContent="";nlOpen=false;
   if(NAMES===null){
@@ -997,6 +1034,21 @@ if(sb){
       if(c){$("unotif").close();openFiche(+c)}else unList()}});
   $("un-all").onclick=async()=>{await sb.from("user_notifications").update({read:true}).eq("read",false);await loadData();unList()};
 }
+async function openPrefs(){
+  $("pr-er").textContent="";const cur=me.comm_pref||"both";
+  document.querySelectorAll('#pr-f input[name="pref"]').forEach(r=>r.checked=r.value==cur);
+  $("pr-e").value="";$("prefs").showModal();
+  const{data}=await sb.rpc("get_my_email");$("pr-e").value=data||"";
+}
+function bcList(){
+  const T={recap:"Récap",reminder:"Rappel",broadcast:"Communication"};
+  $("bc-l").innerHTML=LG.filter(l=>l.kind!="recap"||true).slice(0,8).map(l=>`<div>${esc(fmtDT(l.sent_at))} · <b>${T[l.kind]||esc(l.kind)}</b> · ${esc(l.subject||"")}</div>`).join("")||"Aucun envoi pour l'instant.";
+}
+function openBc(){
+  $("bc-e").textContent="";
+  $("bc-c").innerHTML='<option value="">Aucune</option>'+E.filter(x=>x.e>=today).map(x=>`<option value="${x.id}">${esc(dl(x)+" · "+x.l)}</option>`).join("");
+  bcList();$("bc").showModal();
+}
 async function openCfg(){
   $("cf-e").textContent="";
   const{data}=await sb.from("club_settings").select("*").eq("id",1).maybeSingle();const c=data||{};
@@ -1005,6 +1057,31 @@ async function openCfg(){
   $("cfg").showModal();
 }
 if(sb){
+  $("pr-f").onsubmit=async e=>{e.preventDefault();
+    const pref=(document.querySelector('#pr-f input[name="pref"]:checked')||{}).value||"both",em=$("pr-e").value.trim();
+    const{error}=await sb.rpc("set_my_comm",{p_pref:pref,p_email:em});
+    if(error){$("pr-er").textContent="Erreur : "+error.message;return}
+    me.comm_pref=pref;$("pr-er").textContent=(pref!="site"&&!em)?"Enregistré. Sans adresse e-mail, tu recevras la notification à la place.":"Enregistré."};
+  $("bc-f").onsubmit=async e=>{e.preventDefault();$("bc-e").textContent="";
+    const body={subject:$("bc-s").value.trim(),message:$("bc-m").value.trim(),competition_id:$("bc-c").value||null};
+    try{
+      const pv=await api("broadcast",{...body,dry_run:true},"/api/broadcast");
+      const msg="Envoyer « "+body.subject+" » à "+pv.total+" personne(s) ?\n• "+pv.email+" e-mail(s)\n• "+pv.site+" notification(s)\nCe message est envoyé quelles que soient les préférences de chacun."
+        +(pv.noEmail.length?"\n\nSans adresse e-mail (notification seulement) : "+pv.noEmail.join(", "):"")+(!pv.smtp_ok?"\n\n⚠ L'envoi d'e-mails n'est pas configuré : seules les notifications partiront.":"")
+        +(pv.last_sent?"\n\n⚠ Ce message exact a déjà été envoyé le "+new Date(pv.last_sent).toLocaleString("fr-FR")+".":"")+"\n\nConfirmer l'envoi ?";
+      if(!confirm(msg))return;
+      const rs=await api("broadcast",{...body,force:!!pv.last_sent},"/api/broadcast");
+      alert("Envoyé : "+rs.sent.email+" e-mail(s) et "+rs.sent.site+" notification(s)."+(rs.failed.length?"\nÉchecs : "+rs.failed.map(f=>f.to+" ("+f.error+")").join(", "):""));
+      $("bc-f").reset();await loadData();bcList();
+    }catch(err){$("bc-e").textContent=err.message}};
+  $("cf-rem").onclick=async()=>{$("cf-s").textContent="Vérification des rappels…";
+    try{const pv=await api("reminders",{dry_run:true},"/api/reminders");
+      if(!pv.due.length){$("cf-s").textContent="Aucun rappel à envoyer : aucune compétition « Oui » dont les réponses ferment dans moins de "+pv.days+" jours.";return}
+      const msg="Rappels à envoyer à "+pv.targets.join(", ")+" :\n"+pv.due.map(d=>"• "+d.name+" (ferme le "+fmtDT(d.closes_at)+") : "+d.yes+" Je viens, "+d.maybe+" indécis, "+d.silent+" sans réponse").join("\n")+"\n\nConfirmer l'envoi ?";
+      if(!confirm(msg)){$("cf-s").textContent="";return}
+      const rs=await api("reminders",{},"/api/reminders");await loadData();
+      $("cf-s").textContent="Rappels envoyés : "+rs.sent.email+" e-mail(s), "+rs.sent.site+" notification(s)"+(rs.skipped?" ("+rs.skipped+" déjà envoyé(s), ignoré(s))":"")+(rs.failed.length?". Échecs : "+rs.failed.map(f=>f.to).join(", "):"")+"."}
+    catch(err){$("cf-s").textContent="Erreur : "+err.message}};
   $("cf-f").onsubmit=async e=>{e.preventDefault();const n=v=>v===""?null:+v;
     const{error}=await sb.from("club_settings").update({default_open_days:n($("cf-o").value),default_close_days:n($("cf-c").value),ffck_margin_days:+($("cf-m").value||1),reminder_days:+($("cf-r").value||3)}).eq("id",1);
     $("cf-e").textContent=error?"Erreur : "+error.message:"Enregistré."};
