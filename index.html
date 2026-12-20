@@ -104,6 +104,14 @@ dialog::backdrop{background:rgba(7,18,63,.55)}
 .nt-b{display:block;width:100%;text-align:left;border:0;background:none;font:inherit;cursor:pointer;padding:0;color:inherit}
 .nt small{display:block;color:var(--mute);font-weight:400;font-size:12px;margin-top:2px}
 .who{margin:6px 0 10px}
+.fh{display:flex;justify-content:space-between;align-items:center}
+.fclose{width:44px;height:44px;border-radius:50%;border:0;background:var(--bg);font:400 26px/1 "DM Sans",sans-serif;color:var(--ink);cursor:pointer;margin:-8px -8px 0 auto}
+.ftabs{display:flex;background:var(--bg);border-radius:99px;padding:4px;margin:16px 0 6px}
+.ftabs button{flex:1;min-height:40px;border:0;border-radius:99px;background:none;font:600 14px "DM Sans",sans-serif;color:var(--mute);cursor:pointer;padding:0 8px}
+.ftabs button[aria-selected=true]{background:var(--ink);color:#fff}
+.fbar{position:sticky;bottom:0;margin:20px -28px -28px;padding:14px 28px 22px;background:#fff;border-top:1px solid #E3EAF8;box-shadow:0 -8px 24px rgba(7,18,63,.08);max-height:45vh;overflow:auto;border-radius:20px 20px 0 0}
+.fbar h3{margin:0 0 6px}
+#detail h2 .link{margin-left:auto}
 .rd{width:22px;height:22px;accent-color:var(--accent);flex:none;margin:0}
 .swr small{color:var(--mute);font-weight:400}
 .sv-nav{margin:14px 0 10px;flex-wrap:nowrap}.sv-nav select{flex:1;min-width:0}
@@ -193,7 +201,8 @@ main h2 span{font:500 14px "DM Sans",sans-serif;color:var(--mute);margin:0}
   #menu,#adm-d,#fiche{max-width:none}
   #fiche{height:100%;max-height:none;margin:0;border-radius:0}
   .back{display:flex}
-  .day{min-height:58px;padding:3px}.pill{font-size:0;min-height:6px;height:6px;padding:0}.cal{gap:3px}.card{padding:12px}
+  .day{min-height:56px;padding:4px;flex-flow:row wrap;gap:3px;align-content:flex-start}.dn{flex:0 0 100%}.pill{font-size:0;width:9px;height:9px;min-height:9px;padding:0;border-radius:50%}.more{font-size:10px}.cal{gap:3px}.card{padding:12px}
+  .fclose{display:none}
   .g{grid-template-columns:1fr}
 }
 </style>
@@ -252,7 +261,7 @@ main h2 span{font:500 14px "DM Sans",sans-serif;color:var(--mute);margin:0}
 <h3>Espace membre CK Lagny</h3>
 <ul>
 <li><b>Se connecter</b> : bouton en haut de la page. Choisis ton nom dans la liste (tu peux en rechercher un), puis saisis ton code personnel donné par l'administrateur. Sans connexion, tu es « Invité » et tu vois seulement le calendrier public.</li>
-<li><b>Ouvrir une compétition</b> : clique dessus pour voir sa fiche (infos pratiques, liens, liste de départ) et les personnes présentes (compétiteurs, accompagnateurs, juges).</li>
+<li><b>Ouvrir une compétition</b> : clique dessus pour voir sa fiche. L'onglet <b>Infos</b> donne le statut, les dates, le lien d'inscription officielle, les infos pratiques et la liste de départ ; l'onglet <b>Participants</b> liste les personnes présentes (compétiteurs, accompagnateurs, juges). <b>Ta réponse</b> reste toujours visible en bas de la fiche.</li>
 <li><b>Répondre</b> quand les inscriptions sont ouvertes : « Je viens », « Je ne sais pas encore » ou « Je ne viens pas ». « Je ne sais pas encore » se change librement. Si tu as plusieurs catégories (K1 et C1), tu coches l'embarcation avant de répondre « Je viens » ; avec une seule catégorie, elle est choisie automatiquement. « Je viens » et « Je ne viens pas » demandent une confirmation, puis la réponse est verrouillée : pour la changer, utilise « Demander une modification ».</li>
 <li><b>Inscriptions fermées</b> : le bouton « Demander l'ouverture des inscriptions » prévient l'administrateur. Tu vois ensuite sa décision.</li>
 <li><b>Niveau ou catégorie non adaptés</b> : tu peux consulter la fiche, mais pas répondre, sauf autorisation de l'administrateur.</li>
@@ -438,7 +447,7 @@ E.forEach(x=>x.h=norm(x.n+" "+x.l+" "+x.o));
 const mois=d=>new Date(d+"T12:00").toLocaleDateString("fr-FR",{month:"long",year:"numeric"});
 const fm=(d,o)=>new Date(d+"T12:00").toLocaleDateString("fr-FR",o);
 const today=new Date().toISOString().slice(0,10);
-const st={k:new Set(),q:"",m:"",past:false,v:"l",cm:"",sel:"",mine:false,sec:"cal",who:"",sv:0};
+const st={k:new Set(),q:"",m:"",past:false,v:"l",cm:"",sel:"",mine:false,sec:"cal",who:"",sv:0,ft:"info"};
 const pad=n=>String(n).padStart(2,"0");
 let minM=E[0].s.slice(0,7),maxM=E[E.length-1].e.slice(0,7);
 const lo=()=>st.past||minM>today.slice(0,7)?minM:today.slice(0,7);
@@ -546,8 +555,9 @@ const monthView=(m,M)=>{
     +(ev.length>4?`<span class="more">+${ev.length-4}</span>`:"")+"</button>";
   });
   h+='</div></div><div id="detail">';
-  if(st.sel&&st.sel.startsWith(m)){const e=M[st.sel]||[];h+=`<h2>${fm(st.sel,{weekday:"long",day:"numeric",month:"long"})}</h2>`+(e.length?e.map(x=>card(x)).join(""):'<p class="empty">Aucune compétition ce jour-là.</p>')}
-  else h+='<p class="empty">Touchez un jour pour voir le détail.</p>';
+  if(st.sel&&st.sel.startsWith(m)){const e=M[st.sel]||[];h+=`<h2>${fm(st.sel,{weekday:"long",day:"numeric",month:"long"})}<button class="link" type="button" data-clearday>‹ Tout le mois</button></h2>`+(e.length?e.map(x=>card(x)).join(""):'<p class="empty">Aucune compétition ce jour-là.</p>')}
+  else{const ev=[...new Set(Object.values(M).flat())].filter(x=>x.s.slice(0,7)<=m&&x.e.slice(0,7)>=m).sort((a,b)=>a.s.localeCompare(b.s)||a.e.localeCompare(b.e));
+    h+=ev.length?`<h2>${mois(m+"-01")}<span>${ev.length}</span></h2><div class="g">${ev.map(x=>card(x)).join("")}</div>`:'<p class="empty">Aucune compétition ce mois-ci.</p>'}
   return h+"</div>";
 };
 const PR=["C","N1","N2","N3","R","O"];
@@ -622,6 +632,7 @@ $("tod").onclick=()=>{
   if(st.v=="l"){const a=document.querySelector("article.next")||document.querySelector("#list article");if(a)a.scrollIntoView({block:"center",behavior:"smooth"});return}
   st.cm=clampM(today.slice(0,7));st.sel=st.v=="m"&&today.startsWith(st.cm)?today:"";render()};
 $("list").onclick=e=>{
+  if(e.target.closest("[data-clearday]")){st.sel="";render();return}
   if(e.target.closest("[data-go]")){showLogin();return}
   const b=e.target.closest("[data-d],[data-m]");if(!b)return;
   if(b.dataset.m){st.v="m";st.cm=b.dataset.m;st.sel=""}
@@ -829,26 +840,35 @@ const adminForm=(x,c)=>`<h3>Espace administrateur</h3><form id="fa" data-id="${x
 <div class="er" id="fa-e" role="alert"></div><button class="x" type="submit">Enregistrer</button></form>`;
 function openFiche(id){
   const x=E.find(z=>z.id===id);if(!x)return;
-  const c=CL[id],adm=me&&me.role=="admin";
-  let h=`<button class="back" type="button" data-close>‹ Retour au calendrier</button><h2>${esc(x.n)}</h2><p><span class="tag" data-l="${x.k}" style="--col:${L[x.k][1]}">${TL[x.k]}</span><b>${dl(x)}</b> · ${esc(x.l)}</p><p>${esc(x.o)}</p>`;
-  if(!me)h+='<p>Connecte-toi en tant que membre pour voir les informations du club.</p>';
+  if(!$("fiche").open)st.ft="info";                      // une nouvelle fiche s'ouvre sur « Infos »
+  const c=CL[id],adm=me&&me.role=="admin",full=!!(me&&c);
+  const head=`<div class="fh"><button class="back" type="button" data-close>‹ Retour au calendrier</button><button class="fclose" type="button" data-close aria-label="Fermer">×</button></div><h2>${esc(x.n)}</h2><p><span class="tag" data-l="${x.k}" style="--col:${L[x.k][1]}">${TL[x.k]}</span><b>${dl(x)}</b> · ${esc(x.l)}</p><p>${esc(x.o)}</p>`;
+  let info="",part="",act="";
+  if(!me)info='<p>Connecte-toi en tant que membre pour voir les informations du club.</p>';
   else if(c){
     const er=effReg(c);
-    h+=`<h3>Participation du club</h3><p>${c.club_plan=="yes"?'<span class="cl">CK Lagny envisage d\'y participer</span> ':""}Réponses : <b>${REG[er]}</b></p>`;
-    if(er=="pending"&&c.opens_at)h+=`<p class="mu">Ouverture prévue : ${fmtDT(c.opens_at)}</p>`;
-    if(er=="open"&&c.closes_at)h+=`<p class="mu">Fermeture des réponses : ${fmtDT(c.closes_at)}</p>`;
-    if(c.ffck_url&&/^https:\/\//i.test(c.ffck_url))h+=`<a class="x" href="${esc(c.ffck_url)}" target="_blank" rel="noopener noreferrer">Inscription officielle FFCK ↗</a>`+(c.ffck_closes_at?`<p class="mu">Clôture des inscriptions FFCK : ${fmtDT(c.ffck_closes_at)}</p>`:"");
-    if(c.practical_info)h+=`<h3>Informations pratiques</h3><p style="white-space:pre-line">${esc(c.practical_info)}</p>`;
+    info+=`<h3>Participation du club</h3><p>${c.club_plan=="yes"?'<span class="cl">CK Lagny envisage d\'y participer</span> ':""}Réponses : <b>${REG[er]}</b></p>`;
+    if(er=="pending"&&c.opens_at)info+=`<p class="mu">Ouverture prévue : ${fmtDT(c.opens_at)}</p>`;
+    if(er=="open"&&c.closes_at)info+=`<p class="mu">Fermeture des réponses : ${fmtDT(c.closes_at)}</p>`;
+    if(c.ffck_url&&/^https:\/\//i.test(c.ffck_url))info+=`<a class="x" href="${esc(c.ffck_url)}" target="_blank" rel="noopener noreferrer">Inscription officielle FFCK ↗</a>`+(c.ffck_closes_at?`<p class="mu">Clôture des inscriptions FFCK : ${fmtDT(c.ffck_closes_at)}</p>`:"");
+    if(c.practical_info)info+=`<h3>Informations pratiques</h3><p style="white-space:pre-line">${esc(c.practical_info)}</p>`;
     const lk=(c.links||[]).filter(l=>/^https?:\/\//.test(l.url));
-    if(lk.length)h+="<h3>Liens et documents</h3><ul>"+lk.map(l=>`<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label||l.url)}</a></li>`).join("")+"</ul>";
-    if(c.start_list)h+=`<h3>Liste de départ</h3><p style="white-space:pre-line">${esc(c.start_list)}</p>`;
-    h+=partHtml(x,c)+presenceHtml(x)+listHtml(x);
+    if(lk.length)info+="<h3>Liens et documents</h3><ul>"+lk.map(l=>`<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label||l.url)}</a></li>`).join("")+"</ul>";
+    if(c.start_list)info+=`<h3>Liste de départ</h3><p style="white-space:pre-line">${esc(c.start_list)}</p>`;
+    part=presenceHtml(x)+listHtml(x);act=partHtml(x,c);
   }
-  if(adm)h+=(c?recapHtml(x,c)+admExtra(x)+adminForm(x,c):"")+compForm(x);
-  $("fiche-c").innerHTML=h+'<button class="x" type="button" data-close>Fermer</button>';
+  const admH=adm?(c?recapHtml(x,c)+admExtra(x)+adminForm(x,c):"")+compForm(x):"";
+  const nb=(RS[id]||[]).filter(r=>r.status=="yes").length+(CP[id]||[]).filter(r=>r.status=="yes").length+(JG[id]||[]).length;
+  let tab=["info","part","adm"].includes(st.ft)?st.ft:"info";if(tab=="adm"&&!adm)tab="info";
+  const pan=(k,html)=>`<div class="fp" data-p="${k}" role="tabpanel"${tab==k?"":" hidden"}>${html}</div>`;
+  const tabs=full?`<div class="ftabs" role="tablist"><button type="button" role="tab" data-ft="info" aria-selected="${tab=="info"}">Infos</button><button type="button" role="tab" data-ft="part" aria-selected="${tab=="part"}">Participants (${nb})</button>${adm?`<button type="button" role="tab" data-ft="adm" aria-selected="${tab=="adm"}">Administration</button>`:""}</div>`:"";
+  $("fiche-c").innerHTML=head+tabs+(full?pan("info",info)+pan("part",part)+(adm?pan("adm",admH):""):`<div class="fp" data-p="info">${info}${admH}</div>`)+(act?`<div class="fbar">${act}</div>`:"");
   if(adm&&c){$("fa-r").value=c.registration;$("fa-p").value=c.club_plan||"tbd"}
   if(!$("fiche").open)$("fiche").showModal();
 }
+$("fiche-c").addEventListener("click",e=>{const t=e.target.closest("[data-ft]");if(!t)return;st.ft=t.dataset.ft;
+  $("fiche-c").querySelectorAll("[data-ft]").forEach(b=>b.setAttribute("aria-selected",String(b==t)));
+  $("fiche-c").querySelectorAll(".fp").forEach(p=>p.hidden=p.dataset.p!=st.ft)});
 const openCard=e=>{const a=e.target.closest("article[data-id]");if(a&&a.dataset.id)openFiche(+a.dataset.id)};
 $("list").addEventListener("click",openCard);
 $("list").addEventListener("keydown",e=>{if(e.key=="Enter")openCard(e)});
