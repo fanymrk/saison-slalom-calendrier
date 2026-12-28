@@ -538,11 +538,12 @@ const rkType=n=>{const t=norm(n||"");const m=t.match(/national\s*([123])|\bn([12
   if(/regional|region/.test(t))return"Régional";if(/open/.test(t))return"Open";return"Autre"};
 const rkSeason=d=>{const y=+d.slice(0,4),m=+d.slice(5,7);return m>=9?y+"-"+(y+1):(y-1)+"-"+y};
 // une ligne par compétition et par bateau (les phases d'une même compétition sont regroupées)
+const rkDnf=r=>!!r.dnf||(r.status&&String(r.status).toUpperCase()!="OK")||r.rank==null||r.points==null;
 const rkComps=codes=>{const out=[];codes.forEach(code=>{const by={};
   rkRes(code).filter(r=>r.status!="CANCELLED").forEach(r=>{const k=r.race_date+"|"+(r.event_name||r.race_name||"");(by[k]=by[k]||[]).push(r)});
-  Object.values(by).forEach(g=>{g.sort((x,y)=>Number(x.result_id)-Number(y.result_id));const l=g[g.length-1],rk=g.map(x=>x.rank).filter(x=>x!=null),pt=g.map(x=>x.points).filter(x=>x!=null),nm=l.event_name||l.race_name||"Compétition";
+  Object.values(by).forEach(g=>{g.sort((x,y)=>Number(x.result_id)-Number(y.result_id));const okg=g.filter(x=>!rkDnf(x)),l=(okg.length?okg:g)[(okg.length?okg:g).length-1],rk=okg.map(x=>x.rank).filter(x=>x!=null),pt=okg.map(x=>x.points).filter(x=>x!=null),nm=l.event_name||l.race_name||"Compétition";
     out.push({code,boat:code.slice(0,2),date:l.race_date,name:nm,place:l.event_place||"",type:rkType(nm),season:rkSeason(l.race_date),year:l.race_date.slice(0,4),
-      rank:rk.length?Math.min(...rk):null,points:pt.length?Math.min(...pt):null,value:l.value==null?null:Number(l.value),n:g.length})})});
+      rank:rk.length?Math.min(...rk):null,points:pt.length?Math.min(...pt):null,value:!okg.length||l.value==null?null:Number(l.value),n:g.length,dnf:!okg.length})})});
   return out.sort((x,y)=>x.date.localeCompare(y.date))};
 let RKPT=[];
 const rkFmtD=t=>new Date(t+"T12:00").toLocaleDateString("fr-FR",{day:"numeric",month:"short",year:"numeric"});
@@ -585,7 +586,7 @@ const rkDash=codes=>{
 <div class="rk-lgs">${lg}</div>${rkPlot(ser,mt)}
 <p class="mu"><small>Un point = une compétition. Moins de points = meilleur : une courbe qui descend est une progression. Pointillés : tendance.${mt=="avg"?" Moyenne = ta moyenne de classement après la compétition.":mt=="pts"?" Points = meilleur résultat de la compétition.":" Rang = meilleur rang de la compétition."}</small></p>
 ${evo}
-<h3>Compétitions · ${list.length}</h3>${vis.map(c=>`<div class="sv-r"><span class="sv-n"><b>${esc(c.name)}</b>${c.place?" · "+esc(c.place):""}<br><small class="mu">${rkFmtD(c.date)} · ${esc(c.type)}${c.n>1?" · "+c.n+" manches":""}</small></span><span class="cl" style="border-color:${RKC[c.boat]}">${c.boat}</span><span>${c.rank!=null?"rang "+c.rank:"–"}</span><span class="mu">${c.points!=null?f2(c.points)+" pts":""}</span></div>`).join("")||'<p class="mu">Aucune compétition avec ces filtres.</p>'}
+<h3>Compétitions · ${list.length}</h3>${vis.map(c=>`<div class="sv-r"${c.dnf?' style="opacity:.6"':""}><span class="sv-n"><b>${esc(c.name)}</b>${c.place?" · "+esc(c.place):""}<br><small class="mu">${rkFmtD(c.date)} · ${esc(c.type)}${c.n>1?" · "+c.n+" manches":""}</small></span><span class="cl" style="border-color:${RKC[c.boat]}">${c.boat}</span><span>${c.dnf?"DNF":c.rank!=null?"rang "+c.rank:"–"}</span><span class="mu">${c.dnf?"ne compte pas":c.points!=null?f2(c.points)+" pts":""}</span></div>`).join("")||'<p class="mu">Aucune compétition avec ces filtres.</p>'}
 ${rows.length>12?`<button class="link" type="button" data-sa>${showAll?"Voir moins":"Voir toutes ("+rows.length+")"}</button>`:""}</div>`};
 const rkCard=(code,own)=>{
   const h=rkHist(code);if(!h.length)return"";
@@ -1274,7 +1275,7 @@ document.addEventListener("change",e=>{const k=e.target.dataset&&e.target.datase
 const rkTip=e=>{const tt=$("rk-tt");if(!tt)return;const c=e.target.closest&&e.target.closest("[data-pt]");
   if(!c){if(!(e.target.closest&&e.target.closest("#rk-tt")))tt.hidden=true;return}
   const o=RKPT[+c.dataset.pt];if(!o)return;const x=o.c;
-  tt.innerHTML=`<b>${esc(x.name)}</b><br>${esc(x.place)}${x.place?" · ":""}${rkFmtD(x.date)}<br>${x.boat} · ${esc(x.type)}<br>${x.rank!=null?"Rang "+x.rank+" · ":""}${x.points!=null?f2(x.points)+" pts":""}${x.value!=null?"<br>Moyenne : "+f2(x.value):""}${x.n>1?"<br>"+x.n+" manches":""}`;
+  tt.innerHTML=`<b>${esc(x.name)}</b><br>${esc(x.place)}${x.place?" · ":""}${rkFmtD(x.date)}<br>${x.boat} · ${esc(x.type)}<br>${x.dnf?"DNF · ne compte pas":""}${x.rank!=null?"Rang "+x.rank+" · ":""}${x.points!=null?f2(x.points)+" pts":""}${x.value!=null?"<br>Moyenne : "+f2(x.value):""}${x.n>1?"<br>"+x.n+" manches":""}`;
   tt.hidden=false;const w=tt.parentElement.getBoundingClientRect(),r=c.getBoundingClientRect();
   tt.style.left=Math.min(Math.max(r.left+r.width/2-w.left,115),w.width-115)+"px";tt.style.top=(r.top-w.top)+"px"};
 document.addEventListener("pointerover",rkTip);document.addEventListener("click",rkTip);
