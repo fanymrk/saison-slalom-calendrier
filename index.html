@@ -104,6 +104,7 @@ dialog::backdrop{background:rgba(7,18,63,.55)}
 .nt-b{display:block;width:100%;text-align:left;border:0;background:none;font:inherit;cursor:pointer;padding:0;color:inherit}
 .nt small{display:block;color:var(--mute);font-weight:400;font-size:12px;margin-top:2px}
 .who{margin:6px 0 10px}
+.nxb{background:#fff}
 .fh{display:flex;justify-content:space-between;align-items:center}
 .fclose{width:44px;height:44px;border-radius:50%;border:0;background:var(--bg);font:400 26px/1 "DM Sans",sans-serif;color:var(--ink);cursor:pointer;margin:-8px -8px 0 auto}
 .ftabs{display:flex;background:var(--bg);border-radius:99px;padding:4px;margin:16px 0 6px}
@@ -186,7 +187,8 @@ main h2 span{font:500 14px "DM Sans",sans-serif;color:var(--mute);margin:0}
 #menu-l button{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:none;text-align:left;padding:12px 14px;border-radius:12px;font:500 15px "DM Sans",sans-serif;color:var(--ink);cursor:pointer;min-height:44px}
 #menu-l button:hover{background:var(--bg)}#menu-l .dg{color:#C8161D}
 .bn{display:none}
-@media(max-width:900px){.mainx{grid-template-columns:1fr}#dash{position:static}#dash .t2{display:none}}
+#nxbar{display:none}
+@media(max-width:900px){.mainx{grid-template-columns:1fr}#dash{position:static;order:-1}#dash .t2{display:none}}
 @media(max-width:700px){
   .tabs,#help-btn,.ttl small{display:none}
   .tbi{gap:12px}
@@ -203,12 +205,24 @@ main h2 span{font:500 14px "DM Sans",sans-serif;color:var(--mute);margin:0}
   .back{display:flex}
   .day{min-height:56px;padding:4px;flex-flow:row wrap;gap:3px;align-content:flex-start}.dn{flex:0 0 100%}.pill{font-size:0;width:9px;height:9px;min-height:9px;padding:0;border-radius:50%}.more{font-size:10px}.cal{gap:3px}.card{padding:12px}
   .fclose{display:none}
+  #dash{margin-bottom:6px}
+  #dash .t1{padding:16px 18px;display:grid;grid-template-columns:auto 1fr;column-gap:16px;row-gap:2px;align-items:center}
+  #dash .t1 .tg{grid-column:1/-1;justify-self:start}
+  #dash .t1 .big{grid-row:2/5;margin:6px 0 0;font-size:46px}
+  #dash .t1 .lieu{font-size:22px}
+  #dash .t1 p{margin:0;font-size:13px}
+  #dash .t1 .stl,#dash .t1 .nxb{grid-column:1/-1}
+  #dash .t1 .nxb{margin-top:8px;justify-self:start}
+  #nxbar{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;align-items:center;justify-content:center;height:calc(40px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 14px 0;background:#07123F;color:#fff;font:600 14px "DM Sans",sans-serif;cursor:pointer;box-shadow:0 2px 12px rgba(7,18,63,.25);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #nxbar[hidden]{display:none}
+  body.nxon main h2{top:calc(40px + env(safe-area-inset-top,0px))}
   .g{grid-template-columns:1fr}
 }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.108.2/dist/umd/supabase.js"></script>
 </head>
 <body>
+<div id="nxbar" role="button" tabindex="0" aria-label="Ouvrir la prochaine compétition" hidden></div>
 <header class="tb"><div class="wrap tbi">
 <a class="brand" href="./"><img class="logo" src="logo-lagny.png" alt="Canoë Kayak Lagny" width="46" height="46"><div class="ttl"><h1>Calendrier Slalom</h1><small>Source FFCK, édité le 27/11/2026</small></div></a>
 <nav class="tabs" id="secs" aria-label="Sections"><button data-sec="cal" aria-current="page">Calendrier</button><button data-sec="mine" aria-current="false">Mes compétitions</button><button data-sec="suivi" id="tab-suivi" aria-current="false" hidden>Suivi du club</button></nav>
@@ -544,7 +558,7 @@ const dash=r=>{
   const n=Math.round((new Date(nx.s+"T12:00")-new Date(today+"T12:00"))/864e5);
   const cnt=k=>r.filter(x=>x.k==k).length,ks=Object.keys(L).filter(k=>cnt(k));
   const col=k=>k=="C"?"#fff":k=="O"?"#9FB2E8":L[k][1];
-  return`<div class="dash"><div class="t1"><span class="u tg">${mine?"Ma prochaine compétition":"Prochaine course"}</span><div class="big">${n>0?"J-"+n:"En cours"}</div><div class="lieu">${esc(nx.l)}</div><p>${esc(nx.n)} · ${dl(nx)}</p><p>${esc(nx.o)}</p>${me&&!mine?"<p>Tu n'as pas encore de compétition confirmée.</p>":""}</div><div class="t2"><div class="u" style="color:#9FB2E8">À venir</div><div class="big2">${r.length}</div><div>compétition${r.length>1?"s":""}</div><div class="bar2">${ks.map(k=>`<i style="flex:${cnt(k)};background:${col(k)}"></i>`).join("")}</div><div class="leg">${ks.map(k=>TL[k]+" "+cnt(k)).join(" · ")}</div></div></div>`};
+  return`<div class="dash"><div class="t1"><span class="u tg">${mine?"Ma prochaine compétition":"Prochaine course"}</span><div class="big">${n>0?"J-"+n:"En cours"}</div><div class="lieu">${esc(nx.l)}</div><p>${esc(nx.n)} · ${dl(nx)}</p><p>${esc(nx.o)}</p>${me&&!mine?"<p>Tu n'as pas encore de compétition confirmée.</p>":""}<div class="stl">${pastille(nx)}</div><button class="chip nxb" type="button" data-nxopen="${nx.id}">Ouvrir la fiche</button></div><div class="t2"><div class="u" style="color:#9FB2E8">À venir</div><div class="big2">${r.length}</div><div>compétition${r.length>1?"s":""}</div><div class="bar2">${ks.map(k=>`<i style="flex:${cnt(k)};background:${col(k)}"></i>`).join("")}</div><div class="leg">${ks.map(k=>TL[k]+" "+cnt(k)).join(" · ")}</div></div></div>`};
 const monthView=(m,M)=>{
   let h='<div class="card"><div class="cal">'+["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"].map(w=>`<div class="wd">${w}</div>`).join("");
   cells(m).forEach(d=>{
@@ -620,10 +634,25 @@ function render(){
   $("dash").innerHTML=dh;$("mainx").classList.toggle("nodash",!dh);
   $("list").innerHTML=html;
   $("count").textContent=n+" compétition"+(n>1?"s":"");$("fl-ok").textContent="Voir "+n+" compétition"+(n>1?"s":"");
+  const nc=nextComp(res);NX=nc;nxBar();
   fixSB();hashSave();
 }
 function fixSB(){const sb=$("sb");document.documentElement.style.setProperty("--sbh",(!sb.hidden&&getComputedStyle(sb).position=="sticky"?sb.offsetHeight:0)+"px")}
 window.addEventListener("resize",fixSB);
+let NX=null,nxVis=true;
+const nextComp=r=>{const mine=me?E.find(x=>x.e>=today&&(myR(x.id)||{}).status=="yes"):null,x=mine||r.find(z=>z.e>=today);
+  return x?{id:x.id,l:x.l,n:Math.round((new Date(x.s+"T12:00")-new Date(today+"T12:00"))/864e5)}:null};
+function nxBar(){
+  const b=$("nxbar"),mob=!!(window.matchMedia&&window.matchMedia("(max-width:700px)").matches);
+  const show=mob&&!!NX&&st.sec=="cal"&&(st.v!="l"||!nxVis);
+  b.hidden=!show;document.body.classList.toggle("nxon",show);
+  if(NX)b.textContent="Prochaine : "+NX.l+" · "+(NX.n>0?"dans "+NX.n+" j":"en cours");
+}
+window.addEventListener("resize",nxBar);
+if(window.IntersectionObserver)new IntersectionObserver(es=>{nxVis=es[0].isIntersecting;nxBar()}).observe($("dash"));
+$("nxbar").addEventListener("click",()=>{if(NX)openFiche(NX.id)});
+$("nxbar").addEventListener("keydown",e=>{if(e.key=="Enter"&&NX)openFiche(NX.id)});
+$("dash").addEventListener("click",e=>{const o=e.target.closest("[data-nxopen]");if(o)openFiche(+o.dataset.nxopen)});
 const go=k=>{st.cm=clampM(shift(st.cm,st.v=="y"?12*k:k));st.sel="";render()};
 $("chips").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;const k=b.dataset.l;st.k.has(k)?st.k.delete(k):st.k.add(k);render()};
 $("views").onclick=e=>{const b=e.target.closest("[data-v]");if(!b)return;st.v=b.dataset.v;st.sel="";render()};
