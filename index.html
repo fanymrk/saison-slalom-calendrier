@@ -96,6 +96,15 @@ dialog::backdrop{background:rgba(7,18,63,.55)}
 .day.yes{box-shadow:inset 0 0 0 3px var(--accent)}.dc.yes{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--accent)}
 .em{width:100%;height:38px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:500 14px "DM Sans",sans-serif;margin:6px 0;background:#fff;color:var(--ink)}
 #jf{margin:10px 0}#jf input{width:auto;flex:1 1 150px;margin:0}
+/* connexion : mêmes champs que les filtres des statistiques */
+#login label.f{display:block;font:600 12px "DM Sans",sans-serif;color:var(--mute);margin:12px 0 0}
+#login input[type=search],#login input[type=text],#login input[type=password]{width:100%;height:44px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font:500 16px "DM Sans",sans-serif;margin:4px 0 8px;color:var(--ink);background-color:#fff;-webkit-appearance:none;appearance:none}
+#login input[type=search]{padding-right:40px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%234A5B8A' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+#login input[type=search]::-webkit-search-cancel-button{display:none}
+#login input:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+#login .nl{margin:-4px 0 12px;border-radius:12px;box-shadow:0 8px 24px rgba(7,18,63,.12)}
+#login .pk{background:#fff;border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 14px;margin:4px 0 8px;font:500 16px "DM Sans",sans-serif}
+#login .pk b{font-weight:600}
 .nl{max-height:228px;overflow-y:auto;border:1px solid var(--line);border-radius:14px;margin:6px 0 12px;background:#fff}
 .nl button{display:flex;gap:6px;width:100%;min-height:48px;align-items:center;border:0;border-bottom:1px solid #EEF2FB;background:none;font:500 16px "DM Sans",sans-serif;color:var(--ink);padding:0 14px;text-align:left;cursor:pointer}
 .nl button:last-child{border-bottom:0}.nl button:hover,.nl button:focus-visible{background:var(--bg)}
@@ -395,7 +404,7 @@ main h2 span{font:500 14px "DM Sans",sans-serif;color:var(--mute);margin:0}
 <dialog id="login" aria-labelledby="lg-t"><form id="lf" class="hp">
 <h2 id="lg-t" tabindex="-1" autofocus>Connexion membre</h2>
 <p>Choisis ton nom dans la liste, puis saisis ton code personnel. Sans compte, tu consultes le calendrier public en invité.</p>
-<div id="lf-pick" hidden><div class="pk"><b id="lf-pn"></b><button type="button" class="link" id="lf-chg">Changer</button></div></div>
+<div id="lf-pick" hidden><label class="f">Ton nom</label><div class="pk"><b id="lf-pn"></b><button type="button" class="link" id="lf-chg">Changer</button></div></div>
 <div id="lf-sel"><label class="f" for="lf-s">Ton nom</label><input id="lf-s" type="search" placeholder="Choisis ton nom…" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="lf-list"><div id="lf-list" class="nl" role="listbox" aria-label="Adhérents" hidden></div></div>
 <div id="lf-man" hidden><label class="f" for="lf-f">Prénom</label><input id="lf-f" type="text" autocomplete="given-name"><label class="f" for="lf-l">Nom</label><input id="lf-l" type="text" autocomplete="family-name"></div>
 <label class="f" for="lf-c">Code personnel</label><input id="lf-c" type="password" autocomplete="current-password" required>
