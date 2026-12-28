@@ -126,7 +126,7 @@ dialog::backdrop{background:rgba(7,18,63,.55)}
 .rk-fl{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:8px 0 12px}.rk-f{display:flex;flex-direction:column;gap:4px;font:600 12px "DM Sans",sans-serif;color:var(--mute)}.rk-f select{min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 10px;font:500 16px "DM Sans",sans-serif;background:#fff;color:var(--ink)}
 .rk-dot{width:12px;height:12px;border-radius:50%;display:inline-block}.rk-d{min-width:86px;font:500 14px "DM Sans",sans-serif}.rk-lv{min-width:52px;text-align:center;color:#fff;border-radius:8px;padding:2px 6px;font:700 12px "DM Sans",sans-serif}.rk-n{min-width:56px;text-align:right;font:500 14px "DM Sans",sans-serif}.rk-h{font-weight:700;color:var(--mute);min-height:32px}
 @media(max-width:700px){.rk .sv-r{gap:6px}.rk-d{min-width:76px;font-size:12px}.rk-n{min-width:44px;font-size:13px}}
-.rk-lgs{display:flex;gap:16px;margin:10px 0 2px}.rk-lg{display:inline-flex;align-items:center;gap:6px;font:700 14px "DM Sans",sans-serif}.rk-ev{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:500 14px "DM Sans",sans-serif;margin:4px 0}.rk-ev i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.rk-yrs{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}.rk-lgs{display:flex;gap:16px;margin:10px 0 2px}.rk-lg{display:inline-flex;align-items:center;gap:6px;font:700 14px "DM Sans",sans-serif}.rk-ev{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:500 14px "DM Sans",sans-serif;margin:4px 0}.rk-ev i{width:12px;height:12px;border-radius:50%;display:inline-block}
 .rk-svg{width:100%;height:auto;margin:8px 0}.rk .row{gap:8px;flex-wrap:wrap;align-items:center}#rk-q{flex:1;min-width:160px;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font:500 16px "DM Sans",sans-serif}
 .chip[aria-pressed="true"]{background:var(--ink);color:#fff}
 .sv-nx{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;width:100%;text-align:left;border:0;background:#fff;border-radius:16px;padding:14px 16px;margin:6px 0;font:500 15px "DM Sans",sans-serif;cursor:pointer;color:var(--ink)}
@@ -476,7 +476,7 @@ E.forEach(x=>x.h=norm(x.n+" "+x.l+" "+x.o));
 const mois=d=>new Date(d+"T12:00").toLocaleDateString("fr-FR",{month:"long",year:"numeric"});
 const fm=(d,o)=>new Date(d+"T12:00").toLocaleDateString("fr-FR",o);
 const today=new Date().toISOString().slice(0,10);
-const st={k:new Set(),q:"",m:"",past:false,v:"l",cm:"",sel:"",mine:false,sec:"cal",who:"",sv:0,ft:"info",sw:"",sm:"avg",sq:"",sb:"K1",rf:{d:"",s:"",y:"",t:""}};
+const st={k:new Set(),q:"",m:"",past:false,v:"l",cm:"",sel:"",mine:false,sec:"cal",who:"",sv:0,ft:"info",sw:"",sm:"avg",sq:"",sb:"K1",rf:{d:"",y:[],t:""}};
 const pad=n=>String(n).padStart(2,"0");
 let minM=E[0].s.slice(0,7),maxM=E[E.length-1].e.slice(0,7);
 const lo=()=>st.past||minM>today.slice(0,7)?minM:today.slice(0,7);
@@ -571,7 +571,7 @@ const rkDash=codes=>{
   const f=st.rf,boats=[...new Set(all.map(c=>c.boat))].sort();
   const uniq=k=>[...new Set(all.map(c=>c[k]))].sort().reverse();
   const sel=(k,label,vals,all0)=>`<label class="rk-f">${label}<select data-rf="${k}"><option value="">${all0}</option>${vals.map(v=>`<option value="${esc(v)}"${f[k]==v?" selected":""}>${esc(v)}</option>`).join("")}</select></label>`;
-  const list=all.filter(c=>(!f.d||c.boat==f.d)&&(!f.s||c.season==f.s)&&(!f.y||c.year==f.y)&&(!f.t||c.type==f.t));
+  const list=all.filter(c=>(!f.d||c.boat==f.d)&&(!f.y.length||f.y.includes(c.year))&&(!f.t||c.type==f.t));
   const bs=boats.filter(b=>!f.d||f.d==b);
   const evo=bs.map(b=>{const v=list.filter(c=>c.boat==b&&c.value!=null);if(v.length<2)return"";const a=v[0].value,z=v[v.length-1].value,d=z-a,ok=list.filter(c=>c.boat==b&&!c.dnf).length;
     const col=d==0?"#4A5B8A":d<0?"#1A8F4C":"#C2530A";
@@ -585,8 +585,8 @@ const rkDash=codes=>{
     const good=c.points!=null&&c.value!=null?(c.points<c.value?"#1A8F4C":"#C8161D"):"var(--ink)";
     tbl+=`<div class="sv-r"${c.dnf?' style="opacity:.6"':""}><span class="rk-d">${c.date}</span><span class="rk-lv" style="background:${LVC[c.type]||"#94A3B8"}">${esc(c.type)}</span><span class="sv-n">${esc(c.title)}</span><span class="rk-n">${c.dnf?"DNF":c.rank!=null?c.rank:"–"}</span><span class="rk-n mu">${c.bt}</span><span class="rk-n" style="color:${good};font-weight:700">${c.dnf?"ne compte pas":c.points!=null?f2(c.points):""}</span><span class="rk-n mu">${c.value!=null?f2(c.value):""}</span></div>`});
   return`<div class="card2 rk"><h3>Évolution des points</h3>
-<div class="rk-fl">${boats.length>1?sel("d","Discipline",boats,"K1 et C1"):""}${sel("s","Saison",uniq("season"),"Toutes")}${sel("y","Année",uniq("year"),"Toutes")}${sel("t","Niveau",[...new Set(all.map(c=>c.type))].sort(),"Tous")}</div>
-<div class="row"><button class="link" type="button" data-rfreset>Réinitialiser les filtres</button></div>
+<div class="rk-fl">${boats.length>1?sel("d","Discipline",boats,"K1 et C1"):""}${sel("t","Niveau",[...new Set(all.map(c=>c.type))].sort(),"Tous")}</div>
+<div class="rk-yrs" role="group" aria-label="Années"><span class="rk-f">Années</span>${uniq("year").map(y=>`<button class="chip" type="button" data-ry="${y}" aria-pressed="${f.y.includes(y)}">${y}</button>`).join("")}${f.y.length||f.d||f.t?'<button class="link" type="button" data-rfreset>Réinitialiser les filtres</button>':""}</div>
 <div class="rk-lgs">${lg}</div>${rkPlot(list,bs)}
 <p class="mu"><small>Un point = une course (manche). Plus de points = plus haut. La ligne « Valeur » est ta moyenne de classement. Les courses non terminées (DNF) ne comptent pas.</small></p>
 ${evo}
@@ -1306,7 +1306,8 @@ document.addEventListener("click",async e=>{
   if(t.closest("[data-rk-open]")){openRk();return}
   if(b=t.closest("[data-sw]")){st.sw=b.dataset.sw;render();return}
   if(t.closest("[data-sa]")){st.sa=!st.sa;render();return}
-  if(t.closest("[data-rfreset]")){st.rf={d:"",s:"",y:"",t:""};render();return}
+  if(t.closest("[data-rfreset]")){st.rf={d:"",y:[],t:""};render();return}
+  if(b=t.closest("[data-ry]")){const y=b.dataset.ry,a=st.rf.y;st.rf.y=a.includes(y)?a.filter(v=>v!=y):[...a,y];render();return}
   if(b=t.closest("[data-sm]")){st.sm=b.dataset.sm;render();return}
   if(b=t.closest("[data-sb]")){st.sb=b.dataset.sb;render();return}
   if(b=t.closest("[data-link]")){const c=$("rk-pick").value;if(!c){alert("Choisis un nom dans la liste.");return}
