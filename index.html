@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#F3F6FD;--ink:#07123F;--mute:#4A5B8A;--line:#C9D6F2;--accent:#1262D6;--n1:#C8161D;--n2:#1262D6;--n3:#4DB2FF;--r:#8FA3D6;--c:#07123F;--o:#4A5B8A}
+:root{--bg:#F4F1EA;--ink:#0E1B2C;--mute:#5A6678;--line:#E2DDD2;--accent:#1262D6;--navy:#0B2A5B;--n1:#C8161D;--n2:#F59E0B;--n3:#2563EB;--r:#10B981;--c:#D946EF;--o:#7048E8}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "DM Sans",system-ui,sans-serif}
 .wrap{max-width:1100px;margin:0 auto;padding:0 20px}
@@ -248,6 +248,45 @@ main h2 span{font:500 14px "DM Sans",sans-serif;color:var(--mute);margin:0}
   #nxbar[hidden]{display:none}
   body.nxon main h2{top:calc(40px + env(safe-area-inset-top,0px))}
   .g{grid-template-columns:1fr}
+}
+
+/* ===== Nouveau design : papier chaud, encre marine, bleu rivière ===== */
+.tb{border-bottom-color:var(--line)}
+.tabs button{color:var(--ink);font-weight:500}
+.tabs button[aria-current=page],.seg button[aria-pressed=true],.ftabs button[aria-selected=true],.hp .x,.chip[aria-pressed=true],.chip[data-l][aria-pressed=true]{background:var(--navy);color:#fff}
+.chip[data-l=N3][aria-pressed=true],.chip[data-l=R][aria-pressed=true]{color:#fff}
+.seg{border:1px solid var(--line)}
+.chip,.fb,select,.me,.ib{box-shadow:none;border:1px solid var(--line)}
+.chip[aria-pressed=true]{border-color:var(--navy)}
+.tag{padding:4px 10px;font-weight:600;letter-spacing:0;background:var(--tb,#E4EEFF);color:var(--tf,#1A3FA0)}
+.tag[data-l=N1]{--tb:#FFD9DB;--tf:#8F0F15}.tag[data-l=N2]{--tb:#FFE9C2;--tf:#7A4A00}.tag[data-l=N3]{--tb:#DCE7FF;--tf:#1A3FA0}
+.tag[data-l=R],.tag[data-l=Reg]{--tb:#D5F3E6;--tf:#0B6B47}.tag[data-l=C],.tag[data-l=Chpts]{--tb:#F7D8FB;--tf:#8A1A98}.tag[data-l=O],.tag[data-l=Open]{--tb:#E9E1FA;--tf:#4B2A99}
+.tag[data-l=N3],.tag[data-l=R]{color:var(--tf)}
+.pill[data-l=N3],.dc[data-l=N3]{color:#fff}
+.pill[data-l=N2],.dc[data-l=N2],.pill[data-l=R],.dc[data-l=R],.pill[data-l=C],.dc[data-l=C]{color:var(--ink)}
+.pill[data-l=R]{background:var(--col)}
+.k,.card,.card2,.mn,.mm{border:1px solid var(--line);border-radius:22px}
+.k{padding:18px 20px}
+.d{background:var(--bg);border-radius:16px;padding:10px 0;align-self:start}
+.d b{color:var(--ink);font-size:26px}
+.t1{background:var(--navy);border-radius:28px;position:relative;overflow:hidden}
+.t1 p{color:#C9D6EC}
+.t2{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:28px}
+.t2 .u{color:var(--mute)!important}.t2 .leg{color:var(--mute)}
+.nxb.chip{background:#fff;color:var(--navy);border-color:#fff}
+.tg{background:transparent;color:#9DB4DD;padding:0;letter-spacing:.12em}
+.day{background:#fff;border:1px solid var(--line)}.day.has{background:#E4EEFF;border-color:#C9D6F2}
+dialog{border-radius:28px}
+.fbar{border-top-color:var(--line)}
+.sv-big b{color:var(--navy)}
+#nxbar{background:var(--navy)}
+@media(min-width:901px){
+ .mainx{grid-template-columns:minmax(0,1fr);gap:24px}
+ #dash{position:static;order:-1;display:grid;grid-template-columns:minmax(0,1.45fr) repeat(2,minmax(0,1fr));gap:20px;align-items:stretch}
+ #dash .dash{display:contents}
+ #dash .mn{order:2;margin:0}#dash .t2{order:3}
+ #dash .t1 .big{margin:8px 0 4px}
+ #list .g{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.108.2/dist/umd/supabase.js"></script>
@@ -704,7 +743,7 @@ const dash=r=>{
   const nx=mine||r.find(x=>x.e>=today);if(!nx)return mn;
   const n=Math.round((new Date(nx.s+"T12:00")-new Date(today+"T12:00"))/864e5);
   const cnt=k=>r.filter(x=>x.k==k).length,ks=Object.keys(L).filter(k=>cnt(k));
-  const col=k=>k=="C"?"#fff":k=="O"?"#9FB2E8":L[k][1];
+  const col=k=>L[k][1];
   return`<div class="dash"><div class="t1"><span class="u tg">${mine?"Ma prochaine compétition":"Prochaine course"}</span><div class="big">${n>0?"J-"+n:"En cours"}</div><div class="lieu">${esc(nx.l)}</div><p>${esc(nx.n)} · ${dl(nx)}</p><p>${esc(nx.o)}</p>${me&&!mine?"<p>Tu n'as pas encore de compétition confirmée.</p>":""}<div class="stl">${pastille(nx)}</div><button class="chip nxb" type="button" data-nxopen="${nx.id}">Ouvrir la fiche</button></div><div class="t2"><div class="u" style="color:#9FB2E8">À venir</div><div class="big2">${r.length}</div><div>compétition${r.length>1?"s":""}</div><div class="bar2">${ks.map(k=>`<i style="flex:${cnt(k)};background:${col(k)}"></i>`).join("")}</div><div class="leg">${ks.map(k=>TL[k]+" "+cnt(k)).join(" · ")}</div></div></div>`+mn};
 const monthView=(m,M)=>{
   let h='<div class="card"><div class="cal">'+["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"].map(w=>`<div class="wd">${w}</div>`).join("");
