@@ -528,8 +528,14 @@ const mnCard=()=>{
   const cs=rkCodes(me.id);if(!cs.length)return"";
   const rows=cs.map(c=>{const h=rkHist(c),l=h[h.length-1];return`<div class="mn-r"><span class="cl my yes">${l.e.boat}</span><b>${esc(DV(l.e.division))}</b><span>${f2(l.e.average)} pts</span><span class="mu">${l.e.rank}${l.tot?" / "+l.tot:""}</span></div>`}).join("");
   return`<div class="mn"><div class="u" style="color:#9FB2E8">Mon niveau</div>${rows}<button class="chip" type="button" data-go-stats>Voir mes stats ›</button></div>`};
-const rkChart=(h,mode)=>{
-  const v=h.map(x=>mode=="rank"?x.e.rank:Number(x.e.average));
+const rkRes=code=>RK.R.filter(r=>r.boat_code==code);
+// courbe de la moyenne course après course (une valeur par date de course) quand les résultats sont connus
+const rkSeries=(code,h,mode)=>{
+  if(mode=="avg"){const by={};rkRes(code).filter(r=>r.value!=null).sort((a,b)=>a.race_date.localeCompare(b.race_date)||Number(a.result_id)-Number(b.result_id)).forEach(r=>by[r.race_date]=r);
+    const ds=Object.keys(by).sort();if(ds.length>=2)return ds.map(d=>({d,v:Number(by[d].value)}))}
+  return h.map(x=>({d:x.d,v:mode=="rank"?x.e.rank:Number(x.e.average)}))};
+const rkChart=(h,mode,code)=>{
+  const ser=rkSeries(code,h,mode),v=ser.map(x=>x.v);h=ser;
   if(h.length<2)return'<p class="mu">La courbe se dessinera à chaque nouvelle mise à jour du classement (un seul relevé pour l\'instant).</p>';
   const W=600,H=200,P=34,mn=Math.min(...v),mx=Math.max(...v),sp=(mx-mn)||1;
   const X=i=>P+i*(W-2*P)/(h.length-1),Y=x=>P/2+(x-mn)/sp*(H-P-P/2);   // plus bas = meilleur : en haut du graphique
@@ -538,6 +544,12 @@ const rkChart=(h,mode)=>{
   return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Évolution ${mode=="rank"?"du rang":"de la moyenne"}" class="rk-svg"><polyline fill="none" stroke="#1262D6" stroke-width="3" stroke-linejoin="round" points="${pts}"/>${v.map((x,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(x).toFixed(1)}" r="4" fill="#1262D6"/>`).join("")}
 <text x="${P}" y="${H-6}" font-size="12" fill="#4A5B8A">${d(h[0].d)}</text><text x="${W-P}" y="${H-6}" font-size="12" text-anchor="end" fill="#4A5B8A">${d(h[h.length-1].d)}</text>
 <text x="${P-6}" y="${(P/2+4)}" font-size="12" text-anchor="end" fill="#4A5B8A">${mode=="rank"?mn:f2(mn)}</text><text x="${P-6}" y="${H-P+4}" font-size="12" text-anchor="end" fill="#4A5B8A">${mode=="rank"?mx:f2(mx)}</text></svg>`};
+const rkRaces=code=>{
+  const rs=rkRes(code).filter(r=>r.status!="CANCELLED");if(!rs.length)return"";
+  const cut=new Date(Date.now()-365*864e5).toISOString().slice(0,10),all=!!st.sa,list=rs.filter(r=>all||r.race_date>=cut).sort((a,b)=>b.race_date.localeCompare(a.race_date)||Number(b.result_id)-Number(a.result_id));
+  const dd=t=>new Date(t+"T12:00").toLocaleDateString("fr-FR",{day:"numeric",month:"short",year:"numeric"});
+  return`<h3>Compétitions ${all?"(tout l'historique)":"des 12 derniers mois"} · ${list.length}</h3>`+(list.length?list.map(r=>`<div class="sv-r"><span class="sv-n"><b>${esc(r.event_name||r.race_name||"Compétition")}</b>${r.event_place?" · "+esc(r.event_place):""}<br><small class="mu">${dd(r.race_date)}${r.phase?" · phase "+esc(r.phase):""}${r.race_name&&r.event_name&&r.race_name!=r.event_name?" · "+esc(r.race_name):""}</small></span>${r.counts?'<span class="cl my yes">Compte</span>':""}<span>${r.rank!=null?"rang "+r.rank:esc(r.status||"–")}</span><span class="mu">${r.points!=null?f2(r.points)+" pts":""}</span></div>`).join(""):'<p class="mu">Aucune course sur les 12 derniers mois.</p>')
+    +`<button class="link" type="button" data-sa>${all?"Voir seulement les 12 derniers mois":"Voir tout l'historique"}</button>`};
 const rkCard=(code,own)=>{
   const h=rkHist(code);if(!h.length)return"";
   const l=h[h.length-1],pr=h.length>1?h[h.length-2]:null,e=l.e;
@@ -548,8 +560,8 @@ const rkCard=(code,own)=>{
 <p class="mu">Rang national <b>${e.rank}</b>${l.tot?" sur "+l.tot:""}${dr!=null&&dr!=0?` · ${dr>0?"▲ +"+dr:"▼ "+dr} place${Math.abs(dr)>1?"s":""} depuis le dernier relevé`:""}${dv!=null&&dv!=0?` · moyenne ${dv<0?"en baisse (mieux)":"en hausse"} de ${f2(Math.abs(dv))}`:""}</p>
 <p class="mu">${e.races} course${e.races>1?"s":""} prises en compte dont ${e.nat_races} nationale${e.nat_races>1?"s":""} · ${esc(e.club||"")} · ${esc(e.category||"")}</p>
 <div class="row"><button class="chip" type="button" data-sm="avg" aria-pressed="${st.sm=="avg"}">Points</button><button class="chip" type="button" data-sm="rank" aria-pressed="${st.sm=="rank"}">Rang</button></div>
-${rkChart(h,st.sm)}<p class="mu"><small>Moins de points = meilleur niveau. En haut du graphique = meilleur.</small></p>
-<h3>Historique</h3>${[...h].reverse().map(x=>`<div class="sv-r"><span class="sv-n">${new Date(x.d+"T12:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"})}</span><span class="cl">${esc(DV(x.e.division))}</span><span>${f2(x.e.average)} pts</span><span class="mu">rang ${x.e.rank}</span></div>`).join("")}
+${rkChart(h,st.sm,code)}<p class="mu"><small>Moins de points = meilleur niveau. En haut du graphique = meilleur.${st.sm=="avg"&&rkRes(code).length?" Courbe : moyenne après chaque course.":""}</small></p>
+${rkRaces(code)}<h3>Relevés du classement</h3>${[...h].reverse().map(x=>`<div class="sv-r"><span class="sv-n">${new Date(x.d+"T12:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"})}</span><span class="cl">${esc(DV(x.e.division))}</span><span>${f2(x.e.average)} pts</span><span class="mu">rang ${x.e.rank}</span></div>`).join("")}
 <p class="mu"><small>Meilleur rang : ${best.e.rank} (${new Date(best.d+"T12:00").toLocaleDateString("fr-FR",{day:"numeric",month:"short",year:"numeric"})})</small></p>
 ${own!=null?`<button class="link" type="button" data-unlink="${code}" data-pid="${own}">Ce n'est pas moi / retirer</button>`:""}</div>`};
 function statsView(){
@@ -745,7 +757,7 @@ $("m").onchange=e=>{st.m=e.target.value;render()};
 $("fut").onchange=e=>{st.past=e.target.checked;buildFilters();render()};
 $("rst").onclick=()=>{st.k.clear();st.q="";st.m="";st.past=false;buildFilters();$("q").value="";$("m").value="";$("fut").checked=false;st.mine=false;render()};
 $("mine").onchange=e=>{st.mine=e.target.checked;render()};
-let RK={S:[],E:[],L:[]},CL={},RS={},PF={},RQ=[],CQ=[],EX=[],NT=[],CP={},JG={},UN=[],LG=[];
+let RK={S:[],E:[],L:[],R:[]},CL={},RS={},PF={},RQ=[],CQ=[],EX=[],NT=[],CP={},JG={},UN=[],LG=[];
 const ST={yes:"Je viens",maybe:"Je ne sais pas encore",no:"Je ne viens pas"};
 const CST={yes:"Accompagnateur",maybe:"Hésite",no:"Ne vient pas"};
 const myR=id=>me&&me.role=="coach"?(CP[id]||[]).find(r=>r.member_id==me.id):(RS[id]||[]).find(r=>me&&r.member_id==me.id);
@@ -770,14 +782,15 @@ async function loadData(){
   if(error||!data||!data.length)return;
   E=data.map(c=>({id:c.id,s:c.start_date,e:c.end_date,n:c.name,l:c.place,o:c.organizer||"",k:c.level,cat:c.categories||[],h:norm(c.name+" "+c.place+" "+(c.organizer||""))}));
   E.sort((a,b)=>a.s.localeCompare(b.s)||a.e.localeCompare(b.e));
-  RK={S:[],E:[],L:[]};CL={};RS={};PF={};RQ=[];CQ=[];EX=[];NT=[];CP={};JG={};UN=[];LG=[];
+  RK={S:[],E:[],L:[],R:[]};CL={};RS={};PF={};RQ=[];CQ=[];EX=[];NT=[];CP={};JG={};UN=[];LG=[];
   if(me){
     const q=t=>sb.from(t).select("*");
     const[a,b,c,d,f,g,k,l,h,un,lg]=await Promise.all([q("competition_club"),q("responses"),q("profiles"),q("registration_requests"),q("change_requests"),q("exceptions"),q("companions"),q("judges"),
       me.role=="admin"?sb.from("notifications").select("*").order("created_at",{ascending:false}).limit(100):Promise.resolve({data:[]}),sb.from("user_notifications").select("*").order("created_at",{ascending:false}).limit(50),
       me.role=="admin"?sb.from("recap_log").select("*").order("sent_at",{ascending:false}).limit(100):Promise.resolve({data:[]})]);
-    try{const[rs,re,rl]=await Promise.all([sb.from("ranking_snapshots").select("*").order("taken_on"),sb.from("ranking_entries").select("*"),sb.from("ranking_links").select("*")]);
-      RK={S:rs.data||[],E:re.data||[],L:rl.data||[]}}catch(e){RK={S:[],E:[],L:[]}}
+    try{const cut=new Date(Date.now()-400*864e5).toISOString().slice(0,10);
+      const[rs,re,rl,rr]=await Promise.all([sb.from("ranking_snapshots").select("*").order("taken_on"),sb.from("ranking_entries").select("*"),sb.from("ranking_links").select("*"),sb.from("ranking_results").select("*").gte("race_date",cut).order("race_date",{ascending:false}).limit(1000)]);
+      RK={S:rs.data||[],E:re.data||[],L:rl.data||[],R:rr.data||[]}}catch(e){RK={S:[],E:[],L:[],R:[]}}
     (a.data||[]).forEach(r=>CL[r.competition_id]=r);
     (b.data||[]).forEach(r=>(RS[r.competition_id]=RS[r.competition_id]||[]).push(r));
     (c.data||[]).forEach(r=>PF[r.id]=r);
@@ -1227,13 +1240,13 @@ if(sb){
   $("rk-f").onsubmit=async e=>{e.preventDefault();$("rk-e").textContent="";const f=$("rk-file").files[0];if(!f)return;
     const btn=$("rk-f").querySelector(".x");btn.disabled=true;$("rk-s").textContent="Import en cours…";
     try{const csv=await f.text();const j=await api("import",{csv,date:$("rk-d").value},"/api/ranking-import");
-      $("rk-s").textContent=`Terminé : ${j.total} lignes lues, ${j.club} pagayeurs du club, ${j.linked} profil(s) relié(s) automatiquement.`;await loadData()}
+      $("rk-s").textContent=`Terminé : ${j.total} lignes lues, ${j.club} pagayeurs du club, ${j.linked} profil(s) relié(s) automatiquement.${j.results!=null?` ${j.results} résultats de courses lus.`:""}${j.resultsError?" Résultats des courses : "+j.resultsError:""}`;await loadData()}
     catch(er){$("rk-s").textContent="";$("rk-e").textContent=er.message}
     btn.disabled=false};
 }
 const rkAuto=async dry=>{$("rk-e").textContent="";$("rk-o").textContent="";$("rk-s").textContent="Lecture en cours…";
   try{const j=await api("sync",{dry_run:dry},"/api/ranking-sync");
-    $("rk-s").textContent=dry?`Test réussi : ${j.total} bateaux lus, ${j.club} du club. Rien n'est enregistré.`:`Enregistré : ${j.total} bateaux lus, ${j.club} du club, ${j.linked} profil(s) relié(s).`;
+    $("rk-s").textContent=dry?`Test réussi : ${j.total} bateaux lus, ${j.club} du club. Rien n'est enregistré.`:`Enregistré : ${j.total} bateaux lus, ${j.club} du club, ${j.linked} profil(s) relié(s).${j.results!=null?` ${j.results} résultats de courses lus.`:""}${j.resultsError?" Résultats des courses : "+j.resultsError:""}`;
     if(dry)$("rk-o").textContent=j.sample.map(x=>`${x.nom} · ${x.bateau} · ${x.division} · moyenne ${x.moyenne} · rang ${x.rang}`).join("\n");else await loadData()}
   catch(er){$("rk-s").textContent="";$("rk-e").textContent=er.message}};
 document.addEventListener("click",async e=>{
@@ -1243,6 +1256,7 @@ document.addEventListener("click",async e=>{
   if(t.closest("[data-go-stats]")){setSec("stats");return}
   if(t.closest("[data-rk-open]")){openRk();return}
   if(b=t.closest("[data-sw]")){st.sw=b.dataset.sw;render();return}
+  if(t.closest("[data-sa]")){st.sa=!st.sa;render();return}
   if(b=t.closest("[data-sm]")){st.sm=b.dataset.sm;render();return}
   if(b=t.closest("[data-sb]")){st.sb=b.dataset.sb;render();return}
   if(b=t.closest("[data-link]")){const c=$("rk-pick").value;if(!c){alert("Choisis un nom dans la liste.");return}
