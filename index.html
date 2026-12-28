@@ -121,6 +121,9 @@ dialog::backdrop{background:rgba(7,18,63,.55)}
 .sv-big{display:flex;align-items:baseline;gap:10px;margin:16px 0 4px}.sv-big b{font:800 64px/1 "Bricolage Grotesque",sans-serif;color:var(--accent)}.sv-big span{font:600 18px "DM Sans",sans-serif}
 .sv h3{font:800 17px "Bricolage Grotesque",sans-serif;margin:22px 0 6px;color:var(--accent)}
 .sv-r{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:44px;padding:8px 0;border-bottom:1px solid #E3EAF8;font:500 16px "DM Sans",sans-serif}.sv-n{flex:1;min-width:140px}
+.mn{background:#fff;border-radius:24px;padding:16px 20px;margin-top:12px}.mn-r{display:flex;align-items:center;gap:10px;min-height:40px;font:600 16px "DM Sans",sans-serif}.mn-r .mu{margin-left:auto}
+.rk-svg{width:100%;height:auto;margin:8px 0}.rk .row{gap:8px;flex-wrap:wrap;align-items:center}#rk-q{flex:1;min-width:160px;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font:500 16px "DM Sans",sans-serif}
+.chip[aria-pressed="true"]{background:var(--ink);color:#fff}
 .sv-nx{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;width:100%;text-align:left;border:0;background:#fff;border-radius:16px;padding:14px 16px;margin:6px 0;font:500 15px "DM Sans",sans-serif;cursor:pointer;color:var(--ink)}
 .cl.sv-s.open{background:#1262D6;color:#fff}.cl.sv-s.closed{background:#07123F;color:#fff}.cl.sv-s.pending{background:#E4E8F2;color:#4A5B8A}
 a.chip{text-decoration:none;display:inline-flex;align-items:center}
@@ -225,7 +228,7 @@ main h2 span{font:500 14px "DM Sans",sans-serif;color:var(--mute);margin:0}
 <div id="nxbar" role="button" tabindex="0" aria-label="Ouvrir la prochaine compétition" hidden></div>
 <header class="tb"><div class="wrap tbi">
 <a class="brand" href="./"><img class="logo" src="logo-lagny.png" alt="Canoë Kayak Lagny" width="46" height="46"><div class="ttl"><h1>Calendrier Slalom</h1><small>Source FFCK, édité le 27/11/2026</small></div></a>
-<nav class="tabs" id="secs" aria-label="Sections"><button data-sec="cal" aria-current="page">Calendrier</button><button data-sec="mine" aria-current="false">Mes compétitions</button><button data-sec="suivi" id="tab-suivi" aria-current="false" hidden>Suivi du club</button></nav>
+<nav class="tabs" id="secs" aria-label="Sections"><button data-sec="cal" aria-current="page">Calendrier</button><button data-sec="mine" aria-current="false">Mes compétitions</button><button data-sec="stats" id="tab-stats" aria-current="false" hidden>Statistiques</button><button data-sec="suivi" id="tab-suivi" aria-current="false" hidden>Suivi du club</button></nav>
 <div class="tbr"><button class="ib" id="srch-b" aria-label="Rechercher" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></button><button class="ib" id="help-btn" aria-label="Comment ça marche" aria-haspopup="dialog">?</button><div id="acct"></div></div>
 </div>
 <div class="wrap sr" id="sr" hidden><input type="search" id="q" placeholder="Rechercher un lieu, un club…" aria-label="Recherche"></div></header>
@@ -241,6 +244,7 @@ main h2 span{font:500 14px "DM Sans",sans-serif;color:var(--mute);margin:0}
 <nav class="bn" id="bn" aria-label="Sections">
 <button data-sec="cal" aria-current="page"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></svg>Calendrier</button>
 <button data-sec="mine" aria-current="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>Mes courses</button>
+<button data-sec="stats" id="bn-stats" aria-current="false" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Stats</button>
 <button data-sec="suivi" id="bn-suivi" aria-current="false" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6M16 5a3.5 3.5 0 010 7M18 14c2 .7 3 2.6 3 6"/></svg>Suivi</button>
 <button id="more-b" aria-haspopup="dialog"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg>Plus</button>
 </nav>
@@ -336,6 +340,11 @@ main h2 span{font:500 14px "DM Sans",sans-serif;color:var(--mute);margin:0}
 <div class="er" id="pr-er" role="alert"></div>
 <button class="x" type="submit">Enregistrer</button><button class="link" type="button" data-close style="margin-top:8px">Fermer</button>
 </form></dialog>
+<dialog id="rk" aria-labelledby="rk-t"><form id="rk-f" class="hp"><h2 id="rk-t">Importer le classement national</h2>
+<p>1. Sur le site FFCK (Slalom › Compétitions › Classement national), mets « Toutes » dans les filtres et le nombre de bateaux maximum.<br>2. Clique sur « Exporter le classement filtré au format CSV ».<br>3. Dépose le fichier ici.</p>
+<label class="f" for="rk-d">Date du classement</label><input id="rk-d" type="date" required>
+<label class="f" for="rk-file">Fichier CSV</label><input id="rk-file" type="file" accept=".csv,text/csv,text/plain" required>
+<div class="er" id="rk-e" role="alert"></div><p id="rk-s" class="mu"></p><button class="x" type="submit">Importer</button><button class="link" type="button" data-close>Fermer</button></form></dialog>
 <dialog id="bc" aria-labelledby="bc-t"><form id="bc-f" class="hp">
 <h2 id="bc-t">Communication à tous</h2>
 <p>Un message important envoyé à tous les adhérents, à l'entraîneur et aux administrateurs, <b>par e-mail et par notification, quelles que soient leurs préférences</b>. À réserver aux informations vraiment importantes : une confirmation te sera demandée avant l'envoi.</p>
@@ -461,7 +470,7 @@ E.forEach(x=>x.h=norm(x.n+" "+x.l+" "+x.o));
 const mois=d=>new Date(d+"T12:00").toLocaleDateString("fr-FR",{month:"long",year:"numeric"});
 const fm=(d,o)=>new Date(d+"T12:00").toLocaleDateString("fr-FR",o);
 const today=new Date().toISOString().slice(0,10);
-const st={k:new Set(),q:"",m:"",past:false,v:"l",cm:"",sel:"",mine:false,sec:"cal",who:"",sv:0,ft:"info"};
+const st={k:new Set(),q:"",m:"",past:false,v:"l",cm:"",sel:"",mine:false,sec:"cal",who:"",sv:0,ft:"info",sw:"",sm:"avg",sq:"",sb:"K1"};
 const pad=n=>String(n).padStart(2,"0");
 let minM=E[0].s.slice(0,7),maxM=E[E.length-1].e.slice(0,7);
 const lo=()=>st.past||minM>today.slice(0,7)?minM:today.slice(0,7);
@@ -506,6 +515,66 @@ const dparts=x=>{const a=new Date(x.s+"T12:00"),b=new Date(x.e+"T12:00"),mo=d=>d
 const card=(x,nx)=>{const[n,m]=dparts(x);
   return`<article tabindex="0" data-id="${x.id||""}" data-r="${(myR(x.id)||{}).status||""}"${hov(x)} class="k${x.e<today?" past":""}${nx?" next":""}" style="--col:${L[x.k][1]}"><div class="d"><b>${n}</b><i>${m}</i></div><div class="kb"><span class="tag" data-l="${x.k}">${TL[x.k]}</span>${nx?'<span class="nx">Prochaine</span>':""}<h3>${esc(x.l)}</h3><p>${esc(x.n)}</p><p>${esc(x.o)}</p><div class="stl">${pastille(x)}</div></div></article>`};
 const wlabel=g=>{const s0=g.reduce((a,x)=>x.s<a?x.s:a,g[0].s),e0=g.reduce((a,x)=>x.e>a?x.e:a,g[0].e);return dparts({s:s0,e:e0}).join(" ")};
+
+/* ---------- Statistiques (classement national FFCK) ---------- */
+const DV=d=>d=="Reg"?"Régional":(d||"");
+const f2=n=>n==null?"–":Number(n).toFixed(2).replace(".",",");
+const rkLast=()=>RK.S[RK.S.length-1];
+const rkHist=code=>RK.S.map(s=>{const e=RK.E.find(z=>z.snapshot_id==s.id&&z.boat_code==code);return e?{d:s.taken_on,e,tot:(s.totals||{})[e.boat]}:null}).filter(Boolean);
+const rkCodes=pid=>RK.L.filter(l=>l.profile_id==pid).map(l=>l.boat_code).filter(c=>rkHist(c).length).sort();
+const mnCard=()=>{
+  if(!me||!RK.S.length)return"";
+  const cs=rkCodes(me.id);if(!cs.length)return"";
+  const rows=cs.map(c=>{const h=rkHist(c),l=h[h.length-1];return`<div class="mn-r"><span class="cl my yes">${l.e.boat}</span><b>${esc(DV(l.e.division))}</b><span>${f2(l.e.average)} pts</span><span class="mu">${l.e.rank}${l.tot?" / "+l.tot:""}</span></div>`}).join("");
+  return`<div class="mn"><div class="u" style="color:#9FB2E8">Mon niveau</div>${rows}<button class="chip" type="button" data-go-stats>Voir mes stats ›</button></div>`};
+const rkChart=(h,mode)=>{
+  const v=h.map(x=>mode=="rank"?x.e.rank:Number(x.e.average));
+  if(h.length<2)return'<p class="mu">La courbe se dessinera à chaque nouvelle mise à jour du classement (un seul relevé pour l\'instant).</p>';
+  const W=600,H=200,P=34,mn=Math.min(...v),mx=Math.max(...v),sp=(mx-mn)||1;
+  const X=i=>P+i*(W-2*P)/(h.length-1),Y=x=>P/2+(x-mn)/sp*(H-P-P/2);   // plus bas = meilleur : en haut du graphique
+  const pts=v.map((x,i)=>`${X(i).toFixed(1)},${Y(x).toFixed(1)}`).join(" ");
+  const d=t=>new Date(t+"T12:00").toLocaleDateString("fr-FR",{day:"numeric",month:"short"});
+  return`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Évolution ${mode=="rank"?"du rang":"de la moyenne"}" class="rk-svg"><polyline fill="none" stroke="#1262D6" stroke-width="3" stroke-linejoin="round" points="${pts}"/>${v.map((x,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(x).toFixed(1)}" r="4" fill="#1262D6"/>`).join("")}
+<text x="${P}" y="${H-6}" font-size="12" fill="#4A5B8A">${d(h[0].d)}</text><text x="${W-P}" y="${H-6}" font-size="12" text-anchor="end" fill="#4A5B8A">${d(h[h.length-1].d)}</text>
+<text x="${P-6}" y="${(P/2+4)}" font-size="12" text-anchor="end" fill="#4A5B8A">${mode=="rank"?mn:f2(mn)}</text><text x="${P-6}" y="${H-P+4}" font-size="12" text-anchor="end" fill="#4A5B8A">${mode=="rank"?mx:f2(mx)}</text></svg>`};
+const rkCard=(code,own)=>{
+  const h=rkHist(code);if(!h.length)return"";
+  const l=h[h.length-1],pr=h.length>1?h[h.length-2]:null,e=l.e;
+  const dv=pr?Number(l.e.average)-Number(pr.e.average):null,dr=pr?pr.e.rank-l.e.rank:null;
+  const best=h.reduce((a,x)=>x.e.rank<a.e.rank?x:a,h[0]);
+  return`<div class="card2 rk"><div class="row"><span class="tag" data-l="${e.division=="Reg"?"R":e.division}" style="--col:${L[e.division=="Reg"?"R":e.division]?L[e.division=="Reg"?"R":e.division][1]:"#4A5B8A"}">${esc(DV(e.division))}</span><b>${esc(e.name)}</b><span class="cl">${e.boat}</span></div>
+<div class="sv-big"><b>${f2(e.average)}</b><span>points (moyenne)</span></div>
+<p class="mu">Rang national <b>${e.rank}</b>${l.tot?" sur "+l.tot:""}${dr!=null&&dr!=0?` · ${dr>0?"▲ +"+dr:"▼ "+dr} place${Math.abs(dr)>1?"s":""} depuis le dernier relevé`:""}${dv!=null&&dv!=0?` · moyenne ${dv<0?"en baisse (mieux)":"en hausse"} de ${f2(Math.abs(dv))}`:""}</p>
+<p class="mu">${e.races} course${e.races>1?"s":""} prises en compte dont ${e.nat_races} nationale${e.nat_races>1?"s":""} · ${esc(e.club||"")} · ${esc(e.category||"")}</p>
+<div class="row"><button class="chip" type="button" data-sm="avg" aria-pressed="${st.sm=="avg"}">Points</button><button class="chip" type="button" data-sm="rank" aria-pressed="${st.sm=="rank"}">Rang</button></div>
+${rkChart(h,st.sm)}<p class="mu"><small>Moins de points = meilleur niveau. En haut du graphique = meilleur.</small></p>
+<h3>Historique</h3>${[...h].reverse().map(x=>`<div class="sv-r"><span class="sv-n">${new Date(x.d+"T12:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"})}</span><span class="cl">${esc(DV(x.e.division))}</span><span>${f2(x.e.average)} pts</span><span class="mu">rang ${x.e.rank}</span></div>`).join("")}
+<p class="mu"><small>Meilleur rang : ${best.e.rank} (${new Date(best.d+"T12:00").toLocaleDateString("fr-FR",{day:"numeric",month:"short",year:"numeric"})})</small></p>
+${own!=null?`<button class="link" type="button" data-unlink="${code}" data-pid="${own}">Ce n'est pas moi / retirer</button>`:""}</div>`};
+function statsView(){
+  if(!me)return'<div class="empty"><p>Connecte-toi pour voir les statistiques.</p><button class="chip" data-go="in">Se connecter</button></div>';
+  const last=rkLast(),adm=me.role=="admin";
+  if(!last){const imp=adm?'<button class="chip" type="button" data-rk-open>Importer le classement</button>':'<p class="mu">L\'administrateur doit d\'abord importer le fichier de la FFCK.</p>';return'<div class="empty"><p>Le classement n\'a pas encore été importé.</p>'+imp+'</div>'}
+  const ac=actors();if(!st.sw)st.sw="p:"+me.id;
+  const isP=st.sw.startsWith("p:"),pid=st.sw.slice(2),isC=st.sw.startsWith("c:"),code=st.sw.slice(2);
+  const taken=new Set(RK.L.map(l=>l.boat_code)),ent=RK.E.filter(z=>z.snapshot_id==last.id);
+  const chips=ac.map(a=>`<button class="chip" type="button" data-sw="p:${a.id}" aria-pressed="${st.sw=="p:"+a.id}">${a.id==me.id?"Moi":esc(a.first_name)}</button>`).join("")+`<button class="chip" type="button" data-sw="o" aria-pressed="${st.sw=="o"||isC}">Autres pagayeurs</button>`;
+  const dstr=new Date(last.taken_on+"T12:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"});
+  let body="";
+  if(isP){
+    const a=PF[pid]||me,cs=rkCodes(pid);
+    const free=ent.filter(z=>!taken.has(z.boat_code)).sort((x,y)=>x.name.localeCompare(y.name));
+    body=(cs.length?cs.map(c=>rkCard(c,pid)).join(""):`<p class="mu">Aucun classement relié pour ${a.id==me.id?"toi":esc(a.first_name)}.</p>`)
+      +(free.length?`<div class="card2"><h3>Relier un classement</h3><p class="mu">Choisis ${a.id==me.id?"ton":"son"} nom dans la liste du club.</p><div class="row"><select id="rk-pick" aria-label="Nom dans le classement"><option value="">Choisir…</option>${free.map(z=>`<option value="${z.boat_code}">${esc(z.name)} · ${z.boat} · ${esc(DV(z.division))}</option>`).join("")}</select><button class="chip" type="button" data-link="${pid}">Relier</button></div></div>`:"");
+  }else if(isC){
+    body=`<button class="link" type="button" data-sw="o">‹ Classement du club</button>`+rkCard(code,null);
+  }else{
+    const q=norm(st.sq.trim()),list=ent.filter(z=>z.boat==st.sb&&(!q||norm(z.name).includes(q))).sort((x,y)=>x.rank-y.rank);
+    body=`<div class="card2"><h3>Classement du club</h3><div class="row"><button class="chip" type="button" data-sb="K1" aria-pressed="${st.sb=="K1"}">K1</button><button class="chip" type="button" data-sb="C1" aria-pressed="${st.sb=="C1"}">C1</button><input id="rk-q" type="search" placeholder="Chercher un nom" aria-label="Chercher un pagayeur" value="${esc(st.sq)}"></div>
+${list.map(z=>`<button class="sv-nx" type="button" data-sw="c:${z.boat_code}"><span><b>${esc(z.name)}</b> · ${esc(DV(z.division))}</span><span class="mu">${f2(z.average)} pts · rang ${z.rank}</span></button>`).join("")||'<p class="mu">Personne.</p>'}</div>`;
+  }
+  return`<div class="sv"><div class="row">${chips}</div><p class="mu"><small>Classement national FFCK du ${dstr}.${adm?' <button class="link" type="button" data-rk-open>Importer un nouveau classement</button>':""}</small></p>${body}</div>`;
+}
 function suiviView(){
   const up=E.filter(x=>x.e>=today).sort((a,b)=>a.s.localeCompare(b.s)||a.e.localeCompare(b.e));
   if(!up.length)return'<p class="empty">Aucune compétition à venir.</p>';
@@ -553,12 +622,13 @@ function mineView(){
   return html||'<p class="empty">Rien à afficher pour l\'instant.</p>';
 }
 const dash=r=>{
+  const mn=mnCard();
   const mine=me?E.find(x=>x.e>=today&&(myR(x.id)||{}).status=="yes"):null;
-  const nx=mine||r.find(x=>x.e>=today);if(!nx)return"";
+  const nx=mine||r.find(x=>x.e>=today);if(!nx)return mn;
   const n=Math.round((new Date(nx.s+"T12:00")-new Date(today+"T12:00"))/864e5);
   const cnt=k=>r.filter(x=>x.k==k).length,ks=Object.keys(L).filter(k=>cnt(k));
   const col=k=>k=="C"?"#fff":k=="O"?"#9FB2E8":L[k][1];
-  return`<div class="dash"><div class="t1"><span class="u tg">${mine?"Ma prochaine compétition":"Prochaine course"}</span><div class="big">${n>0?"J-"+n:"En cours"}</div><div class="lieu">${esc(nx.l)}</div><p>${esc(nx.n)} · ${dl(nx)}</p><p>${esc(nx.o)}</p>${me&&!mine?"<p>Tu n'as pas encore de compétition confirmée.</p>":""}<div class="stl">${pastille(nx)}</div><button class="chip nxb" type="button" data-nxopen="${nx.id}">Ouvrir la fiche</button></div><div class="t2"><div class="u" style="color:#9FB2E8">À venir</div><div class="big2">${r.length}</div><div>compétition${r.length>1?"s":""}</div><div class="bar2">${ks.map(k=>`<i style="flex:${cnt(k)};background:${col(k)}"></i>`).join("")}</div><div class="leg">${ks.map(k=>TL[k]+" "+cnt(k)).join(" · ")}</div></div></div>`};
+  return`<div class="dash"><div class="t1"><span class="u tg">${mine?"Ma prochaine compétition":"Prochaine course"}</span><div class="big">${n>0?"J-"+n:"En cours"}</div><div class="lieu">${esc(nx.l)}</div><p>${esc(nx.n)} · ${dl(nx)}</p><p>${esc(nx.o)}</p>${me&&!mine?"<p>Tu n'as pas encore de compétition confirmée.</p>":""}<div class="stl">${pastille(nx)}</div><button class="chip nxb" type="button" data-nxopen="${nx.id}">Ouvrir la fiche</button></div><div class="t2"><div class="u" style="color:#9FB2E8">À venir</div><div class="big2">${r.length}</div><div>compétition${r.length>1?"s":""}</div><div class="bar2">${ks.map(k=>`<i style="flex:${cnt(k)};background:${col(k)}"></i>`).join("")}</div><div class="leg">${ks.map(k=>TL[k]+" "+cnt(k)).join(" · ")}</div></div></div>`+mn};
 const monthView=(m,M)=>{
   let h='<div class="card"><div class="cal">'+["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"].map(w=>`<div class="wd">${w}</div>`).join("");
   cells(m).forEach(d=>{
@@ -597,6 +667,7 @@ function render(){
   $("mine-w").style.display=me?"flex":"none";$("mine").checked=st.mine;
   const staff=!!me&&(me.role=="coach"||me.role=="admin");
   $("tab-suivi").hidden=!staff;$("bn-suivi").hidden=!staff;if(!staff&&st.sec=="suivi")st.sec="cal";
+  $("tab-stats").hidden=!me;$("bn-stats").hidden=!me;if(!me&&st.sec=="stats")st.sec="cal";
   const sec=st.sec=="cal";
   document.querySelectorAll("[data-sec]").forEach(b=>b.setAttribute("aria-current",b.dataset.sec==st.sec?"page":"false"));
   const q=norm(st.q.trim()),cal=st.v!="l";
@@ -606,7 +677,7 @@ function render(){
   $("sb").hidden=!sec;$("m-w").style.display=cal?"none":"";$("nav").style.display=cal?"":"none";
   if(st.q)$("sr").hidden=false;
   const y=st.cm.slice(0,4);let html="",n=0,dh="";
-  if(!sec){html=st.sec=="suivi"?suiviView():mineView()}
+  if(!sec){html=st.sec=="suivi"?suiviView():st.sec=="stats"?statsView():mineView()}
   else if(st.v=="l"){
     const nextId=res.find(x=>x.e>=today);let cur="";
     const wk=x=>{const t=new Date(x.s+"T12:00");t.setDate(t.getDate()-(t.getDay()+6)%7);return t.toISOString().slice(0,10)};
@@ -673,7 +744,7 @@ $("m").onchange=e=>{st.m=e.target.value;render()};
 $("fut").onchange=e=>{st.past=e.target.checked;buildFilters();render()};
 $("rst").onclick=()=>{st.k.clear();st.q="";st.m="";st.past=false;buildFilters();$("q").value="";$("m").value="";$("fut").checked=false;st.mine=false;render()};
 $("mine").onchange=e=>{st.mine=e.target.checked;render()};
-let CL={},RS={},PF={},RQ=[],CQ=[],EX=[],NT=[],CP={},JG={},UN=[],LG=[];
+let RK={S:[],E:[],L:[]},CL={},RS={},PF={},RQ=[],CQ=[],EX=[],NT=[],CP={},JG={},UN=[],LG=[];
 const ST={yes:"Je viens",maybe:"Je ne sais pas encore",no:"Je ne viens pas"};
 const CST={yes:"Accompagnateur",maybe:"Hésite",no:"Ne vient pas"};
 const myR=id=>me&&me.role=="coach"?(CP[id]||[]).find(r=>r.member_id==me.id):(RS[id]||[]).find(r=>me&&r.member_id==me.id);
@@ -698,12 +769,14 @@ async function loadData(){
   if(error||!data||!data.length)return;
   E=data.map(c=>({id:c.id,s:c.start_date,e:c.end_date,n:c.name,l:c.place,o:c.organizer||"",k:c.level,cat:c.categories||[],h:norm(c.name+" "+c.place+" "+(c.organizer||""))}));
   E.sort((a,b)=>a.s.localeCompare(b.s)||a.e.localeCompare(b.e));
-  CL={};RS={};PF={};RQ=[];CQ=[];EX=[];NT=[];CP={};JG={};UN=[];LG=[];
+  RK={S:[],E:[],L:[]};CL={};RS={};PF={};RQ=[];CQ=[];EX=[];NT=[];CP={};JG={};UN=[];LG=[];
   if(me){
     const q=t=>sb.from(t).select("*");
     const[a,b,c,d,f,g,k,l,h,un,lg]=await Promise.all([q("competition_club"),q("responses"),q("profiles"),q("registration_requests"),q("change_requests"),q("exceptions"),q("companions"),q("judges"),
       me.role=="admin"?sb.from("notifications").select("*").order("created_at",{ascending:false}).limit(100):Promise.resolve({data:[]}),sb.from("user_notifications").select("*").order("created_at",{ascending:false}).limit(50),
       me.role=="admin"?sb.from("recap_log").select("*").order("sent_at",{ascending:false}).limit(100):Promise.resolve({data:[]})]);
+    try{const[rs,re,rl]=await Promise.all([sb.from("ranking_snapshots").select("*").order("taken_on"),sb.from("ranking_entries").select("*"),sb.from("ranking_links").select("*")]);
+      RK={S:rs.data||[],E:re.data||[],L:rl.data||[]}}catch(e){RK={S:[],E:[],L:[]}}
     (a.data||[]).forEach(r=>CL[r.competition_id]=r);
     (b.data||[]).forEach(r=>(RS[r.competition_id]=RS[r.competition_id]||[]).push(r));
     (c.data||[]).forEach(r=>PF[r.id]=r);
@@ -938,7 +1011,7 @@ function drawAcct(){
   const an=NT.filter(n=>!n.read).length,uu=UN.filter(n=>!n.read).length,adm=me&&me.role=="admin",R={admin:"Administrateur",coach:"Entraîneur",member:"Adhérent"},bd=n=>n?` <span class="bdg">${n}</span>`:"";
   $("acct").innerHTML=me?`<button class="me" id="acct-b" aria-haspopup="dialog">${esc(me.first_name)}${bd((adm?an:0)+uu)}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`:'<button class="chip" id="in">Se connecter</button>';
   $("menu-l").innerHTML=(me?`<div class="mh0"><b>${esc(me.first_name)} ${esc(me.last_name)}</b><small>${R[me.role]||""}</small></div>`:'<div class="mh0"><b>Invité</b><small>Calendrier public uniquement</small></div>')
-    +(adm?`<button id="adm">Membres</button><button id="nc">Nouvelle compétition</button><button id="nt">Activité des membres${bd(an)}</button><button id="cfg-b">Réglages automatiques</button><button id="bc-b">Communication à tous</button>`:"")
+    +(adm?`<button id="adm">Membres</button><button id="nc">Nouvelle compétition</button><button id="nt">Activité des membres${bd(an)}</button><button id="cfg-b">Réglages automatiques</button><button id="bc-b">Communication à tous</button><button id="rk-b">Importer le classement</button>`:"")
     +(me&&me.role!="coach"&&actors().length>1?'<button id="pf">Mes profils</button>':"")
     +(me?'<button id="prf-b">Mes préférences</button>':"")
     +'<button id="mn-help">Comment ça marche</button>'
@@ -984,6 +1057,7 @@ if(sb){
     else if(id=="nt"){ntList();$("notif").showModal()}
     else if(id=="cfg-b")openCfg()
     else if(id=="bc-b")openBc()
+    else if(id=="rk-b")openRk()
     else if(id=="prf-b")openPrefs()
     else if(id=="mn-help")$("help-btn").click()
     else if(id=="pf"){profList();$("profs").showModal()}
@@ -1147,6 +1221,29 @@ $("list").addEventListener("click",e=>{
   const n=e.target.closest("[data-svnav]");if(n){const up=E.filter(x=>x.e>=today).sort((a,b)=>a.s.localeCompare(b.s)||a.e.localeCompare(b.e)),i=up.findIndex(z=>z.id===st.sv)+(+n.dataset.svnav);if(up[i]){st.sv=up[i].id;render()}}});
 $("list").addEventListener("change",e=>{if(e.target.id=="sv-sel"){st.sv=+e.target.value;render()}});
 const setSec=v=>{st.sec=v;st.sel="";render();window.scrollTo({top:0})};
+function openRk(){$("rk-e").textContent="";$("rk-s").textContent=rkLast()?"Dernier import : "+new Date(rkLast().taken_on+"T12:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}):"";$("rk-d").value=today;$("rk-f").reset();$("rk-d").value=today;$("rk").showModal()}
+if(sb){
+  $("rk-f").onsubmit=async e=>{e.preventDefault();$("rk-e").textContent="";const f=$("rk-file").files[0];if(!f)return;
+    const btn=$("rk-f").querySelector(".x");btn.disabled=true;$("rk-s").textContent="Import en cours…";
+    try{const csv=await f.text();const j=await api("import",{csv,date:$("rk-d").value},"/api/ranking-import");
+      $("rk-s").textContent=`Terminé : ${j.total} lignes lues, ${j.club} pagayeurs du club, ${j.linked} profil(s) relié(s) automatiquement.`;await loadData()}
+    catch(er){$("rk-s").textContent="";$("rk-e").textContent=er.message}
+    btn.disabled=false};
+}
+document.addEventListener("click",async e=>{
+  const t=e.target;if(!t.closest)return;let b;
+  if(t.closest("[data-go-stats]")){setSec("stats");return}
+  if(t.closest("[data-rk-open]")){openRk();return}
+  if(b=t.closest("[data-sw]")){st.sw=b.dataset.sw;render();return}
+  if(b=t.closest("[data-sm]")){st.sm=b.dataset.sm;render();return}
+  if(b=t.closest("[data-sb]")){st.sb=b.dataset.sb;render();return}
+  if(b=t.closest("[data-link]")){const c=$("rk-pick").value;if(!c){alert("Choisis un nom dans la liste.");return}
+    const{error}=await sb.rpc("link_ranking",{p_profile:b.dataset.link,p_code:c,p_on:true});if(error)alert(error.message);else loadData();return}
+  if(b=t.closest("[data-unlink]")){if(!confirm("Retirer cette liaison ?"))return;
+    const{error}=await sb.rpc("link_ranking",{p_profile:b.dataset.pid,p_code:b.dataset.unlink,p_on:false});if(error)alert(error.message);else loadData();return}
+});
+document.addEventListener("input",e=>{if(e.target.id=="rk-q"){st.sq=e.target.value;const p=e.target.selectionStart;render();const n=$("rk-q");if(n){n.focus();n.setSelectionRange(p,p)}}});
+
 $("secs").onclick=e=>{const b=e.target.closest("[data-sec]");if(b)setSec(b.dataset.sec)};
 $("bn").onclick=e=>{const b=e.target.closest("[data-sec]");if(b)setSec(b.dataset.sec);else if(e.target.closest("#more-b"))$("menu").showModal()};
 $("srch-b").onclick=()=>{const h=$("sr").hidden;$("sr").hidden=!h;$("srch-b").setAttribute("aria-expanded",String(h));if(h)$("q").focus()};
