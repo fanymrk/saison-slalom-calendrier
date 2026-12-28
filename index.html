@@ -344,7 +344,8 @@ main h2 span{font:500 14px "DM Sans",sans-serif;color:var(--mute);margin:0}
 <p>1. Sur le site FFCK (Slalom › Compétitions › Classement national), mets « Toutes » dans les filtres et le nombre de bateaux maximum.<br>2. Clique sur « Exporter le classement filtré au format CSV ».<br>3. Dépose le fichier ici.</p>
 <label class="f" for="rk-d">Date du classement</label><input id="rk-d" type="date" required>
 <label class="f" for="rk-file">Fichier CSV</label><input id="rk-file" type="file" accept=".csv,text/csv,text/plain" required>
-<div class="er" id="rk-e" role="alert"></div><p id="rk-s" class="mu"></p><button class="x" type="submit">Importer</button><button class="link" type="button" data-close>Fermer</button></form></dialog>
+<div class="er" id="rk-e" role="alert"></div><p id="rk-s" class="mu"></p><button class="x" type="submit">Importer</button>
+<hr><p><b>Lecture automatique</b> (sans fichier)</p><div class="row"><button class="chip" type="button" id="rk-test">Tester la lecture</button><button class="chip" type="button" id="rk-auto">Lire et enregistrer</button></div><pre id="rk-o" class="mu" style="white-space:pre-wrap;font-size:13px"></pre><button class="link" type="button" data-close>Fermer</button></form></dialog>
 <dialog id="bc" aria-labelledby="bc-t"><form id="bc-f" class="hp">
 <h2 id="bc-t">Communication à tous</h2>
 <p>Un message important envoyé à tous les adhérents, à l'entraîneur et aux administrateurs, <b>par e-mail et par notification, quelles que soient leurs préférences</b>. À réserver aux informations vraiment importantes : une confirmation te sera demandée avant l'envoi.</p>
@@ -1230,8 +1231,15 @@ if(sb){
     catch(er){$("rk-s").textContent="";$("rk-e").textContent=er.message}
     btn.disabled=false};
 }
+const rkAuto=async dry=>{$("rk-e").textContent="";$("rk-o").textContent="";$("rk-s").textContent="Lecture en cours…";
+  try{const j=await api("sync",{dry_run:dry},"/api/ranking-sync");
+    $("rk-s").textContent=dry?`Test réussi : ${j.total} bateaux lus, ${j.club} du club. Rien n'est enregistré.`:`Enregistré : ${j.total} bateaux lus, ${j.club} du club, ${j.linked} profil(s) relié(s).`;
+    if(dry)$("rk-o").textContent=j.sample.map(x=>`${x.nom} · ${x.bateau} · ${x.division} · moyenne ${x.moyenne} · rang ${x.rang}`).join("\n");else await loadData()}
+  catch(er){$("rk-s").textContent="";$("rk-e").textContent=er.message}};
 document.addEventListener("click",async e=>{
   const t=e.target;if(!t.closest)return;let b;
+  if(t.id=="rk-test"){rkAuto(true);return}
+  if(t.id=="rk-auto"){rkAuto(false);return}
   if(t.closest("[data-go-stats]")){setSec("stats");return}
   if(t.closest("[data-rk-open]")){openRk();return}
   if(b=t.closest("[data-sw]")){st.sw=b.dataset.sw;render();return}
