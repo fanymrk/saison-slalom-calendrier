@@ -16,7 +16,7 @@
       "maxDuration": 60
     },
     "api/ranking-import.js": {
-      "maxDuration": 30
+      "maxDuration": 60
     },
     "api/ranking-sync.js": {
       "maxDuration": 60
