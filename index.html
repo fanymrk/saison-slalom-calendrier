@@ -551,7 +551,7 @@ const rkPlot=(ser,mt)=>{
   const W=640,H=290,L0=48,R0=16,T0=16,B0=34,ts=d=>new Date(d+"T12:00").getTime(),val=c=>mt=="rank"?c.rank:mt=="pts"?c.points:c.value;
   let t0=Math.min(...pts.map(c=>ts(c.date))),t1=Math.max(...pts.map(c=>ts(c.date)));if(t1==t0){t0-=20*864e5;t1+=20*864e5}
   const vs=pts.map(val);let mn=Math.min(...vs),mx=Math.max(...vs);const pad=(mx-mn)*.08||Math.max(1,mn*.05);mn-=pad;mx+=pad;
-  const X=d=>L0+(ts(d)-t0)/(t1-t0)*(W-L0-R0),Y=v=>T0+(v-mn)/(mx-mn)*(H-T0-B0),fm=v=>mt=="rank"?String(Math.round(v)):String(Math.round(v));
+  const X=d=>L0+(ts(d)-t0)/(t1-t0)*(W-L0-R0),Y=v=>T0+(mx-v)/(mx-mn)*(H-T0-B0),fm=v=>mt=="rank"?String(Math.round(v)):String(Math.round(v));
   let g="";for(let i=0;i<=4;i++){const v=mn+(mx-mn)*i/4,y=Y(v);g+=`<line x1="${L0}" x2="${W-R0}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#E3EAF8"/><text x="${L0-8}" y="${(y+4).toFixed(1)}" font-size="12" text-anchor="end" fill="#4A5B8A">${fm(v)}</text>`}
   for(let i=0;i<=4;i++){const t=t0+(t1-t0)*i/4,x=L0+(W-L0-R0)*i/4;g+=`<text x="${x.toFixed(1)}" y="${H-10}" font-size="12" text-anchor="${i==0?"start":i==4?"end":"middle"}" fill="#4A5B8A">${new Date(t).toLocaleDateString("fr-FR",{month:"short",year:"2-digit"})}</text>`}
   ser.forEach(sr=>{
@@ -575,7 +575,7 @@ const rkDash=codes=>{
   const ser=boats.filter(b=>!f.d||f.d==b).map(b=>({b,pts:list.filter(c=>c.boat==b&&val(c)!=null)})).filter(x=>x.pts.length);
   const fm=v=>mt=="rank"?String(Math.round(v)):f2(v);
   const evo=ser.map(sr=>{const p=sr.pts,a=val(p[0]),z=val(p[p.length-1]),d=z-a,col=RKC[sr.b];
-    const txt=p.length<2?"un seul point":d<0?"▲ en progression":d>0?"▼ en recul":"= stable",c2=p.length<2||d==0?"#4A5B8A":d<0?"#1A8F4C":"#C2530A";
+    const txt=p.length<2?"un seul point":d<0?"↘ en progression":d>0?"↗ en recul":"= stable",c2=p.length<2||d==0?"#4A5B8A":d<0?"#1A8F4C":"#C2530A";
     return`<div class="rk-ev"><i style="background:${col}"></i><b>${sr.b}</b> ${p.length} compétition${p.length>1?"s":""}${p.length>1?` · ${fm(a)} → ${fm(z)} (${d<0?"−":"+"}${fm(Math.abs(d))})`:""} <span style="color:${c2};font-weight:700">${txt}</span></div>`}).join("");
   const lg=ser.map(sr=>`<span class="rk-lg"><svg width="26" height="12" aria-hidden="true"><line x1="0" x2="26" y1="6" y2="6" stroke="${RKC[sr.b]}" stroke-width="3"/>${sr.b=="C1"?`<polygon points="13,0 19,6 13,12 7,6" fill="${RKC[sr.b]}"/>`:`<circle cx="13" cy="6" r="5" fill="${RKC[sr.b]}"/>`}</svg>${sr.b}</span>`).join("");
   const showAll=!!st.sa,rows=[...list].reverse(),vis=showAll?rows:rows.slice(0,12);
@@ -583,7 +583,7 @@ const rkDash=codes=>{
 <div class="rk-fl">${boats.length>1?sel("d","Discipline",boats.map(b=>[b,b]),"K1 et C1"):""}${sel("s","Saison",uniq("season").map(v=>[v,v]),"Toutes")}${sel("y","Année",uniq("year").map(v=>[v,v]),"Toutes")}${sel("t","Type",[...new Set(all.map(c=>c.type))].sort().map(v=>[v,v]),"Tous")}</div>
 <div class="row"><button class="chip" type="button" data-sm="avg" aria-pressed="${mt=="avg"}">Moyenne</button><button class="chip" type="button" data-sm="pts" aria-pressed="${mt=="pts"}">Points de la compétition</button><button class="chip" type="button" data-sm="rank" aria-pressed="${mt=="rank"}">Rang</button><button class="link" type="button" data-rfreset>Réinitialiser les filtres</button></div>
 <div class="rk-lgs">${lg}</div>${rkPlot(ser,mt)}
-<p class="mu"><small>Un point = une compétition. Moins = meilleur, donc en haut du graphique = meilleur. Pointillés : tendance.${mt=="avg"?" Moyenne = ta moyenne de classement après la compétition.":mt=="pts"?" Points = meilleur résultat de la compétition.":" Rang = meilleur rang de la compétition."}</small></p>
+<p class="mu"><small>Un point = une compétition. Moins de points = meilleur : une courbe qui descend est une progression. Pointillés : tendance.${mt=="avg"?" Moyenne = ta moyenne de classement après la compétition.":mt=="pts"?" Points = meilleur résultat de la compétition.":" Rang = meilleur rang de la compétition."}</small></p>
 ${evo}
 <h3>Compétitions · ${list.length}</h3>${vis.map(c=>`<div class="sv-r"><span class="sv-n"><b>${esc(c.name)}</b>${c.place?" · "+esc(c.place):""}<br><small class="mu">${rkFmtD(c.date)} · ${esc(c.type)}${c.n>1?" · "+c.n+" manches":""}</small></span><span class="cl" style="border-color:${RKC[c.boat]}">${c.boat}</span><span>${c.rank!=null?"rang "+c.rank:"–"}</span><span class="mu">${c.points!=null?f2(c.points)+" pts":""}</span></div>`).join("")||'<p class="mu">Aucune compétition avec ces filtres.</p>'}
 ${rows.length>12?`<button class="link" type="button" data-sa>${showAll?"Voir moins":"Voir toutes ("+rows.length+")"}</button>`:""}</div>`};
