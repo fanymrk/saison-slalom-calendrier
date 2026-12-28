@@ -549,7 +549,7 @@ const wlabel=g=>{const s0=g.reduce((a,x)=>x.s<a?x.s:a,g[0].s),e0=g.reduce((a,x)=
 const DV=d=>d=="Reg"?"Régional":(d||"");
 const f2=n=>n==null?"–":Number(n).toFixed(2).replace(".",",");
 const rkLast=()=>RK.S[RK.S.length-1];
-const rkHist=code=>RK.S.map(s=>{const e=RK.E.find(z=>z.snapshot_id==s.id&&z.boat_code==code);return e?{d:s.taken_on,e,tot:(s.totals||{})[e.boat]}:null}).filter(Boolean);
+const rkHist=code=>RK.S.map(s=>{const e=RK.E.find(z=>z.snapshot_id==s.id&&z.boat_code==code);return e?{d:s.taken_on,e,tot:(s.totals||{}).all||null}:null}).filter(Boolean);
 const rkCodes=pid=>RK.L.filter(l=>l.profile_id==pid).map(l=>l.boat_code).filter(c=>rkHist(c).length).sort();
 const mnCard=()=>{
   if(!me||!RK.S.length)return"";
@@ -562,7 +562,7 @@ const LVC={Chpts:"#D946EF",N1:"#C8161D",N2:"#F59E0B",N3:"#2563EB",Reg:"#10B981",
 // niveau déduit du nom de la compétition (même vocabulaire que le site FFCK : Reg, Chpts, N1, N2, N3)
 const rkType=n=>{const t=norm(n||"");const m=t.match(/national\s*([123])|\bn([123])\b/);if(m)return"N"+(m[1]||m[2]);
   if(/championnat\w*\s+de\s+france/.test(t))return"Chpts";if(/selection|equipe de france/.test(t))return"Sélections";
-  if(/regional|region/.test(t))return"Reg";if(/open/.test(t))return"Open";return"Autre"};
+  if(/open/.test(t))return"Open";return"Reg"};   // challenges, grands prix, sélectifs : classés « Reg » comme sur le site FFCK
 const rkSeason=d=>{const y=+d.slice(0,4),m=+d.slice(5,7);return m>=9?y+"-"+(y+1):(y-1)+"-"+y};
 const rkDnf=r=>!!r.dnf||(r.status&&String(r.status).toUpperCase()!="OK")||r.rank==null||r.points==null;
 // une ligne par manche, comme sur le site de la FFCK
