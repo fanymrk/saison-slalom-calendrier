@@ -17,6 +17,9 @@
     },
     "api/ranking-import.js": {
       "maxDuration": 30
+    },
+    "api/ranking-sync.js": {
+      "maxDuration": 60
     }
   },
   "crons": [
