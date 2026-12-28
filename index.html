@@ -126,7 +126,21 @@ dialog::backdrop{background:rgba(7,18,63,.55)}
 .rk-fl{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:8px 0 12px}.rk-f{display:flex;flex-direction:column;gap:4px;font:600 12px "DM Sans",sans-serif;color:var(--mute)}.rk-f select{min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 10px;font:500 16px "DM Sans",sans-serif;background:#fff;color:var(--ink)}
 .rk-dot{width:12px;height:12px;border-radius:50%;display:inline-block}.rk-d{min-width:86px;font:500 14px "DM Sans",sans-serif}.rk-lv{min-width:52px;text-align:center;color:#fff;border-radius:8px;padding:2px 6px;font:700 12px "DM Sans",sans-serif}.rk-n{min-width:56px;text-align:right;font:500 14px "DM Sans",sans-serif}.rk-h{font-weight:700;color:var(--mute);min-height:32px}
 @media(max-width:700px){.rk .sv-r{gap:6px}.rk-d{min-width:76px;font-size:12px}.rk-n{min-width:44px;font-size:13px}}
-.rk-yrs{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}.rk-lgs{display:flex;gap:16px;margin:10px 0 2px}.rk-lg{display:inline-flex;align-items:center;gap:6px;font:700 14px "DM Sans",sans-serif}.rk-ev{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:500 14px "DM Sans",sans-serif;margin:4px 0}.rk-ev i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.rk-yrs{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}@media(max-width:700px){
+.rk.card2{padding:16px 14px;border-radius:20px}
+.rk-fl{grid-template-columns:1fr 1fr;gap:8px}
+.rk-yrs{gap:6px}.rk-yrs .chip{min-height:40px;padding:0 14px}
+.rk-lgs{flex-wrap:wrap;gap:6px 14px}.rk-lg{font-size:13px}
+.rk-hd{display:none}
+.rk-row{display:grid;grid-template-columns:repeat(4,1fr);gap:4px 6px;padding:10px 0;align-items:center}
+.rk-row .rk-d{grid-column:1/3;min-width:0}.rk-row .rk-lv{grid-column:3/5;justify-self:end;min-width:0}
+.rk-row .sv-n{grid-column:1/5;min-width:0;font-size:15px;line-height:1.3}
+.rk-row .rk-n{min-width:0;text-align:left;display:flex;flex-direction:column;font-size:15px}
+.rk-row .rk-n[data-l]::before{content:attr(data-l);font:600 11px "DM Sans",sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.03em}
+.rk-ev{font-size:13px}
+.rk-tt{max-width:200px;font-size:12px}
+}
+.rk-lgs{display:flex;gap:16px;margin:10px 0 2px}.rk-lg{display:inline-flex;align-items:center;gap:6px;font:700 14px "DM Sans",sans-serif}.rk-ev{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font:500 14px "DM Sans",sans-serif;margin:4px 0}.rk-ev i{width:12px;height:12px;border-radius:50%;display:inline-block}
 .rk-svg{width:100%;height:auto;margin:8px 0}.rk .row{gap:8px;flex-wrap:wrap;align-items:center}#rk-q{flex:1;min-width:160px;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font:500 16px "DM Sans",sans-serif}
 .chip[aria-pressed="true"]{background:var(--ink);color:#fff}
 .sv-nx{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;width:100%;text-align:left;border:0;background:#fff;border-radius:16px;padding:14px 16px;margin:6px 0;font:500 15px "DM Sans",sans-serif;cursor:pointer;color:var(--ink)}
@@ -552,15 +566,15 @@ let RKPT=[];
 const rkFmtD=t=>new Date(t+"T12:00").toLocaleDateString("fr-FR",{day:"numeric",month:"short",year:"numeric"});
 const rkPlot=(rows,boats)=>{
   RKPT=[];const pts=rows.filter(r=>!r.dnf&&r.points!=null);if(!pts.length)return'<p class="mu">Aucune course avec ces filtres.</p>';
-  const W=720,H=300,L0=50,R0=16,T0=14,B0=34,ts=d=>new Date(d+"T12:00").getTime();
+  const mob=innerWidth<=700,W=mob?360:720,H=mob?290:300,L0=mob?38:50,R0=mob?10:16,T0=14,B0=34,NT=mob?3:5,FS=mob?11:12,ts=d=>new Date(d+"T12:00").getTime();
   const lines=boats.map(b=>{const by={};rows.filter(r=>r.boat==b&&r.value!=null).forEach(r=>by[r.date]=r);return{b,p:Object.keys(by).sort().map(d=>by[d])}}).filter(x=>x.p.length);
   const allT=[...pts,...lines.flatMap(l=>l.p)].map(r=>ts(r.date));let t0=Math.min(...allT),t1=Math.max(...allT);if(t1==t0){t0-=20*864e5;t1+=20*864e5}
   const vals=[...pts.map(r=>r.points),...lines.flatMap(l=>l.p.map(r=>r.value))];let mx=Math.max(...vals)*1.05;if(mx<=0)mx=1;
   const X=d=>L0+(ts(d)-t0)/(t1-t0)*(W-L0-R0),Y=v=>T0+(1-v/mx)*(H-T0-B0);   // 0 en bas : plus de points = plus haut
-  let g="";for(let i=0;i<=4;i++){const v=mx*i/4,y=Y(v);g+=`<line x1="${L0}" x2="${W-R0}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#E3EAF8"/><text x="${L0-8}" y="${(y+4).toFixed(1)}" font-size="12" text-anchor="end" fill="#4A5B8A">${Math.round(v)}</text>`}
-  for(let i=0;i<=5;i++){const t=t0+(t1-t0)*i/5,x=L0+(W-L0-R0)*i/5;g+=`<text x="${x.toFixed(1)}" y="${H-10}" font-size="12" text-anchor="${i==0?"start":i==5?"end":"middle"}" fill="#4A5B8A">${new Date(t).toLocaleDateString("fr-FR",{month:"short",year:"2-digit"})}</text>`}
+  let g="";for(let i=0;i<=4;i++){const v=mx*i/4,y=Y(v);g+=`<line x1="${L0}" x2="${W-R0}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#E3EAF8"/><text x="${L0-8}" y="${(y+4).toFixed(1)}" font-size="${FS}" text-anchor="end" fill="#4A5B8A">${Math.round(v)}</text>`}
+  for(let i=0;i<=NT;i++){const t=t0+(t1-t0)*i/NT,x=L0+(W-L0-R0)*i/NT;g+=`<text x="${x.toFixed(1)}" y="${H-10}" font-size="${FS}" text-anchor="${i==0?"start":i==NT?"end":"middle"}" fill="#4A5B8A">${new Date(t).toLocaleDateString("fr-FR",{month:"short",year:"2-digit"})}</text>`}
   lines.forEach(l=>{g+=`<polyline fill="none" stroke="${RKC[l.b]||"#1262D6"}" stroke-width="2.5" stroke-linejoin="round" points="${l.p.map(r=>X(r.date).toFixed(1)+","+Y(r.value).toFixed(1)).join(" ")}"/>`});
-  const rr=pts.length>60?3:4;
+  const rr=mob?(pts.length>40?3:3.5):(pts.length>60?3:4);
   pts.forEach(r=>{const x=X(r.date).toFixed(1),y=Y(r.points).toFixed(1),col=LVC[r.type]||"#94A3B8",i=RKPT.push(r)-1;
     g+=(r.boat=="C1"?`<polygon points="${x},${(y-rr-1.5)} ${(+x+rr+1.5)},${y} ${x},${(+y+rr+1.5)} ${(+x-rr-1.5)},${y}" fill="${col}" fill-opacity=".9"/>`:`<circle cx="${x}" cy="${y}" r="${rr}" fill="${col}" fill-opacity=".9"/>`)
       +`<circle data-pt="${i}" cx="${x}" cy="${y}" r="11" fill="transparent" style="cursor:pointer"/>`});
@@ -583,14 +597,14 @@ const rkDash=codes=>{
   let tbl="",cy="";
   vis.forEach(c=>{if(c.year!=cy){cy=c.year;tbl+=`<h3>${cy}</h3>`}
     const good=c.points!=null&&c.value!=null?(c.points<c.value?"#1A8F4C":"#C8161D"):"var(--ink)";
-    tbl+=`<div class="sv-r"${c.dnf?' style="opacity:.6"':""}><span class="rk-d">${c.date}</span><span class="rk-lv" style="background:${LVC[c.type]||"#94A3B8"}">${esc(c.type)}</span><span class="sv-n">${esc(c.title)}</span><span class="rk-n">${c.dnf?"DNF":c.rank!=null?c.rank:"–"}</span><span class="rk-n mu">${c.bt}</span><span class="rk-n" style="color:${good};font-weight:700">${c.dnf?"ne compte pas":c.points!=null?f2(c.points):""}</span><span class="rk-n mu">${c.value!=null?f2(c.value):""}</span></div>`});
+    tbl+=`<div class="sv-r rk-row"${c.dnf?' style="opacity:.6"':""}><span class="rk-d">${c.date}</span><span class="rk-lv" style="background:${LVC[c.type]||"#94A3B8"}">${esc(c.type)}</span><span class="sv-n">${esc(c.title)}</span><span class="rk-n" data-l="Rang">${c.dnf?"DNF":c.rank!=null?c.rank:"–"}</span><span class="rk-n mu" data-l="Bateau">${c.bt}</span><span class="rk-n" data-l="Points" style="color:${good};font-weight:700">${c.dnf?"ne compte pas":c.points!=null?f2(c.points):"–"}</span><span class="rk-n mu" data-l="Valeur">${c.value!=null?f2(c.value):"–"}</span></div>`});
   return`<div class="card2 rk"><h3>Évolution des points</h3>
 <div class="rk-fl">${boats.length>1?sel("d","Discipline",boats,"K1 et C1"):""}${sel("t","Niveau",[...new Set(all.map(c=>c.type))].sort(),"Tous")}</div>
 <div class="rk-yrs" role="group" aria-label="Années"><span class="rk-f">Années</span>${uniq("year").map(y=>`<button class="chip" type="button" data-ry="${y}" aria-pressed="${f.y.includes(y)}">${y}</button>`).join("")}${f.y.length||f.d||f.t?'<button class="link" type="button" data-rfreset>Réinitialiser les filtres</button>':""}</div>
 <div class="rk-lgs">${lg}</div>${rkPlot(list,bs)}
 <p class="mu"><small>Un point = une course (manche). Plus de points = plus haut. La ligne « Valeur » est ta moyenne de classement. Les courses non terminées (DNF) ne comptent pas.</small></p>
 ${evo}
-<div class="sv-r rk-h"><span class="rk-d">Date</span><span class="rk-lv" style="background:none;color:var(--mute)">Niveau</span><span class="sv-n">Intitulé</span><span class="rk-n">Rang</span><span class="rk-n">Bateau</span><span class="rk-n">Points</span><span class="rk-n">Valeur</span></div>${tbl||'<p class="mu">Aucune course avec ces filtres.</p>'}
+<div class="sv-r rk-h rk-hd"><span class="rk-d">Date</span><span class="rk-lv" style="background:none;color:var(--mute)">Niveau</span><span class="sv-n">Intitulé</span><span class="rk-n">Rang</span><span class="rk-n">Bateau</span><span class="rk-n">Points</span><span class="rk-n">Valeur</span></div>${tbl||'<p class="mu">Aucune course avec ces filtres.</p>'}
 ${rows.length>40?`<button class="link" type="button" data-sa>${showAll?"Voir moins":"Voir toutes les courses ("+rows.length+")"}</button>`:""}</div>`};
 const rkCard=(code,own)=>{
   const h=rkHist(code);if(!h.length)return"";
@@ -1283,6 +1297,7 @@ const rkTip=e=>{const tt=$("rk-tt");if(!tt)return;const c=e.target.closest&&e.ta
   tt.hidden=false;const w=tt.parentElement.getBoundingClientRect(),r=c.getBoundingClientRect();
   tt.style.left=Math.min(Math.max(r.left+r.width/2-w.left,115),w.width-115)+"px";tt.style.top=(r.top-w.top)+"px"};
 document.addEventListener("pointerover",rkTip);document.addEventListener("click",rkTip);
+let rkW=innerWidth<=700;addEventListener("resize",()=>{const m=innerWidth<=700;if(m!=rkW){rkW=m;if(st.sec=="stats")render()}});
 const setSec=v=>{st.sec=v;st.sel="";render();window.scrollTo({top:0})};
 function openRk(){$("rk-e").textContent="";$("rk-s").textContent=rkLast()?"Dernier import : "+new Date(rkLast().taken_on+"T12:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}):"";$("rk-d").value=today;$("rk-f").reset();$("rk-d").value=today;$("rk").showModal()}
 if(sb){
